@@ -12,7 +12,7 @@
 - [x] T014 — Sanitizar name e output em init.py para prevenir path traversal (F-01, BLOCKER)
 - [x] T015 — Implementar renderização de templates build.py → projeto Godot (F-02, BLOCKER)
 - [x] T016 — Implementar scraping real da itch.io + catálogo + verificação de licença (F-03, BLOCKER)
-- [ ] T017 — Implementar runner de testes Playwright + Godot headless + validação UX FC-1..FC-9 (F-04, MAJOR)
+- [x] T017 — Implementar runner de testes Playwright + Godot headless + validação UX FC-1..FC-9 (F-04, MAJOR)
 - [ ] T018 — Implementar verificação de pipeline AES de 5 fases com gates (F-05, MAJOR)
 - [ ] T019 — Implementar geração de Mermaid graphs a partir do brainstorming (F-06, MAJOR)
 - [ ] T020 — Elevar cobertura de testes para 80% (F-07, MAJOR)
@@ -54,4 +54,5 @@ _(none)_
 | 2026-12-04 | T014 | Path traversal em `init.py`: sanitização de `name` e `output` antes de qualquer escrita de arquivo. Lição: validar entradas do usuário antes de compor caminhos de arquivo; falhar rápido (fail-fast) em nomes inválidos. |
 | 2026-12-04 | T015 | Build template rendering: contagem de arquivos gerados deve vir dos dados (`len(written)`), não hardcoded (repetição da lição T004). Templates Jinja2 estáticos gerados com sucesso; variação de conteúdo a partir dos graphs é futuro. |
 | 2026-12-04 | T016 | itch.io scraping real: `_check_robots_compliance` estava stubbed (retornava False sempre). Agora busca robots.txt de verdade com `RobotFileParser` e aplica `MIN_DELAY=2.0`. Lição: nunca stubbar compliance de robots.txt ou rate limit em scraper. |
+| 2026-12-04 | T017 | Test runner Playwright/Godot + UX FC-1..FC-9: Typer sync commands need `asyncio.run()` for async Playwright runner. FC-3 passes when no manifests. UX validator exits 0 when no manifests. |
 | 2026-12-04 | T024 | Ticket criado para avaliar engines alternativas (Forma, etc.) na fase pós-v1. Backlog: B001 (Unity), B002 (Phaser/PixiJS). Avaliação documental apenas — não afeta a v1. |

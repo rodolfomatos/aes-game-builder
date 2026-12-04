@@ -1,11 +1,17 @@
 """aes-game test command - Autonomous UI/UX testing."""
 
+import asyncio
 from pathlib import Path
+from typing import Any
 
 import typer
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
+
+from aes_game.testing.godot_headless import run_godot_headless_tests
+from aes_game.testing.playwright_runner import run_playwright_tests
+from aes_game.testing.ux_checks import UXValidator
 
 app = typer.Typer(name="test", help="Autonomous UI/UX testing (Playwright + Godot headless)")
 console = Console()
@@ -38,13 +44,44 @@ def ui(
         )
     )
 
-    console.print("[yellow]⚠ UI testing not yet implemented[/yellow]")
-    console.print("This will:")
-    console.print("  1. Export game to HTML5 (web mode) or run headless (headless mode)")
-    console.print("  2. Run Playwright tests (Chromium/Firefox/WebKit) or Godot GUT tests")
-    console.print("  3. Test categories: smoke, mechanic, progression, accessibility, performance")
-    console.print("  4. Visual regression via screenshot comparison")
-    console.print("  5. Output: test results, screenshots, trace files")
+    project = project.resolve()
+
+    if mode == "web":
+        try:
+            results: dict[str, Any] = asyncio.run(run_playwright_tests(project, category=category, browsers=browsers))
+        except Exception as exc:  # pragma: no cover - Playwright not installed
+            console.print(f"[red]❌ Playwright error: {exc}[/red]")
+            console.print("[dim]Install: npx playwright install --with-deps chromium[/dim]")
+            raise typer.Exit(code=1) from exc
+
+        total_passed = sum(r.passed for r in results.values())
+        total_failed = sum(r.failed for r in results.values())
+
+        console.print("\n[green]✓ UI tests complete![/green]")
+        console.print(f"   - {total_passed} passed, {total_failed} failed")
+        for cat, result in results.items():
+            status = "✅" if result.failed == 0 else "❌"
+            console.print(f"   {status} {cat}: {result.passed}/{result.passed + result.failed}")
+
+        if total_failed > 0:
+            raise typer.Exit(code=1)
+
+    elif mode == "headless":
+        result = run_godot_headless_tests(project)
+        console.print("\n[green]✓ Godot headless test complete![/green]")
+        if result.passed:
+            console.print(f"   - {result.name}: PASSED ({result.duration_ms:.0f}ms)")
+        else:
+            console.print(f"   - {result.name}: FAILED ({result.duration_ms:.0f}ms)")
+            if result.error:
+                console.print(f"   [red]Error:[/red] {result.error}")
+            if result.output:
+                console.print(f"   [dim]{result.output[:500]}[/dim]")
+            raise typer.Exit(code=1)
+    else:
+        console.print(f"[red]❌ Unknown mode: {mode}[/red]")
+        console.print(f"Available modes: {', '.join(TEST_MODES)}")
+        raise typer.Exit(code=1)
 
 
 @app.command()
@@ -64,24 +101,32 @@ def ux(
         )
     )
 
-    console.print("[yellow]⚠ UX manifest validation not yet implemented[/yellow]")
-    console.print("FC-1..FC-9 checks:")
+    manifests_dir = manifests_dir.resolve()
+    validator = UXValidator(manifests_dir)
+    results = validator.run_all()
 
-    checks = [
-        ("FC-1", "Route exists in router definitions", "BLOCKER"),
-        ("FC-2", "Components declared ↔ imported", "BLOCKER"),
-        ("FC-3", "Storybook story exists", "BLOCKER"),
-        ("FC-4", "Navigation closure (target has manifest)", "BLOCKER"),
-        ("FC-5", "Data surface endpoints referenced in source", "WARNING"),
-        ("FC-6", "No orphan routes (if router detectable)", "BLOCKER"),
-        ("FC-7", "SITEMAP.md matches generated sitemap", "BLOCKER"),
-        ("FC-8", "YAML schema valid (aes/ux-v1)", "BLOCKER"),
-        ("FC-9", "Design system consistency (DESIGN.md tokens)", "BLOCKER"),
-    ]
+    total = len(results)
+    passed = sum(1 for r in results if r.passed)
+    failed = total - passed
+    blockers = sum(1 for r in results if not r.passed and r.severity == "BLOCKER")
+    warnings = sum(1 for r in results if not r.passed and r.severity == "WARNING")
 
-    for fc, desc, severity in checks:
-        color = "red" if severity == "BLOCKER" else "yellow"
-        console.print(f"  [{color}]{fc}[/{color}] {desc} — {severity}")
+    console.print("\n[green]✓ UX validation complete![/green]")
+    console.print(f"   - {passed}/{total} checks passed")
+    console.print(f"   - {blockers} BLOCKER failures, {warnings} WARNING failures")
+
+    for r in results:
+        status = "✅" if r.passed else ("❌" if r.severity == "BLOCKER" else "⚠️")
+        console.print(f"   {status} {r.fc_id}: {r.description}")
+        if r.detail:
+            console.print(f"      [dim]{r.detail}[/dim]")
+
+    if failed > 0:
+        if blockers > 0:
+            console.print("[red]❌ BLOCKER: UX validation failed[/red]")
+            raise typer.Exit(code=1)
+        else:
+            console.print("[yellow]⚠ UX validation has warnings[/yellow]")
 
 
 @app.command()
