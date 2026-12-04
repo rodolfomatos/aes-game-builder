@@ -1,6 +1,6 @@
 # T010 — Publish repository to GitHub
 
-- **Status:** In Progress
+- **Status:** Done
 - **Owner:** agent (opencode/big-pickle)
 - **Date:** 2026-12-04
 - **Mode:** AES-light (operational)
@@ -46,8 +46,15 @@ moves forward.
 
 ## Acceptance Criteria
 
-- [ ] Repository exists at `https://github.com/rodolfomatos/aes-game-builder`
-- [ ] `origin` points to it and `master` tracks `origin/master`
-- [ ] No caches, `egg-info`, or secrets in the committed tree
-- [ ] `make check` green before the push
-- [ ] Working tree clean after the final push
+- [x] Repository exists at `https://github.com/rodolfomatos/aes-game-builder`
+- [x] `origin` points to it and `master` tracks `origin/master`
+- [x] No caches, `egg-info`, or secrets in the committed tree
+- [x] `make check` green before the push
+- [x] Working tree clean after the final push
+
+## Phase 3 — Evidence
+
+- `gh repo create rodolfomatos/aes-game-builder --public` → repository created.
+- Initial push: `master -> master` at `6a5d18e6d76240fafac10dc097ac770873827d43`.
+- `make check` → exit 0 immediately before the push.
+- Staged tree: 70 files; grep for `mypy_cache|pytest_cache|ruff_cache|egg-info|.coverage|coverage.xml` → none.

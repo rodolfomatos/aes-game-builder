@@ -68,6 +68,14 @@ Every non-trivial change must include:
 - Human approves all merges to main.
 - No auto-merge without passing all quality gates.
 
+## Git Workflow
+
+- Remote: `origin` → https://github.com/rodolfomatos/aes-game-builder (branch `master`).
+- Commit and push after every meaningful change, only when `make check` is green.
+- Never force-push, never rewrite published history.
+- Direct pushes to `master` are authorized by the project owner for this repository;
+  the merge-approval rule above still applies to external contributors and PRs.
+
 ---
 
 ## Stable Context (reload each session)

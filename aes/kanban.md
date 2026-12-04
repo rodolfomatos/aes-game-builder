@@ -11,7 +11,7 @@
 
 ## In Progress
 
-- [ ] T010 — Publish repository to GitHub and keep commits/pushes current
+_(none)_
 
 ## In Review
 
@@ -22,6 +22,7 @@ _(none)_
 - [x] T001 — Stabilize base quality gates (lint/format/test) and document AES infra
 - [x] T002 — Align domain quality gates with CLI (`graph validate --all`, MCP config gate)
 - [x] T004 — Fix `mypy --strict` typing debt (183 errors → 0; two brainstorm defects fixed)
+- [x] T010 — Publish repository to GitHub and keep commits/pushes current
 
 ---
 
