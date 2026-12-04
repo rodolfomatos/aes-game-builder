@@ -8,6 +8,16 @@
 - [ ] T006 — Implement real itch.io Playwright scraping + asset download/verify flow
 - [ ] T007 — Complete build template rendering to Godot project from graphs+assets
 - [ ] T008 — Implement UX FC-1..FC-9 validation in `aes-game test ux`
+- [ ] T014 — Sanitizar name e output em init.py para prevenir path traversal (F-01, BLOCKER)
+- [ ] T015 — Implementar renderização de templates build.py → projeto Godot (F-02, BLOCKER)
+- [ ] T016 — Implementar scraping real da itch.io + catálogo + verificação de licença (F-03, BLOCKER)
+- [ ] T017 — Implementar runner de testes Playwright + Godot headless + validação UX FC-1..FC-9 (F-04, MAJOR)
+- [ ] T018 — Implementar verificação de pipeline AES de 5 fases com gates (F-05, MAJOR)
+- [ ] T019 — Implementar geração de Mermaid graphs a partir do brainstorming (F-06, MAJOR)
+- [ ] T020 — Elevar cobertura de testes para 80% (F-07, MAJOR)
+- [ ] T021 — Adicionar testes de integração end-to-end para o pipeline completo (F-08, MAJOR)
+- [ ] T022 — Definir current_ticket no kanban e garantir pré-commit roda gate de verificação (F-09, MINOR)
+- [ ] T023 — Alinhar DESIGN.md com módulos reais existentes ou implementar módulos em falta (F-10, MINOR)
 
 ## In Progress
 

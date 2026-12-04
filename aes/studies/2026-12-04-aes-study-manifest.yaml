@@ -1,0 +1,109 @@
+id: F-01
+lenses: [security, correctness]
+severity: BLOCKER
+statement: "init.py permite path traversal através dos parâmetros `name` e `output`, que não são sanitizados antes de compor caminhos de arquivo e inicializar git."
+evidence_kind: file
+evidence: "src/aes_game/commands/init.py:481 — project_dir = output / name.lower().replace(' ', '-'); name='../evil' resulta em escrita fora do diretório alvo"
+closure_condition: "auto: cd /home/rodolfo/Secretária/aes-game-builder && python3 -c \"from pathlib import Path; import sys; sys.path.insert(0,'src'); from aes_game.commands.init import app; from typer.testing import CliRunner; r = CliRunner().invoke(app, ['init','../evil_traversal_test','--output','/tmp/traversal_check']); print('exit', r.exit_code); print('created', Path('/tmp/traversal_check/evil_traversal_test').exists())\" && rm -rf /tmp/traversal_check"
+falsifier: "init cria o projeto apenas dentro do diretório `output` informado, nunca escreve acima dele, e rejeita nomes com `..` ou caminhos absolutos fora de output"
+ticket: {type: fix, title: "Sanitizar name e output em init.py para prevenir path traversal"}
+duplicate_of: ""
+
+id: F-02
+lenses: [correctness, missing-capability]
+severity: BLOCKER
+statement: "aes-game build é um placeholder que não renderiza templates Jinja2 nem gera projeto Godot, embora seja o comando central do pipeline."
+evidence_kind: file
+evidence: "src/aes_game/commands/build.py:39 — console.print('[yellow]⚠ Build not yet implemented[/yellow]')"
+closure_condition: "auto: cd /home/rodolfo/Secretária/aes-game-builder && PYTHONPATH=src python3 -m aes_game build --help > /dev/null && python3 -c \"import subprocess; r=subprocess.run(['python3','-m','aes_game','build'],capture_output=True,text=True); print('not_implemented' in r.stdout)\""
+falsifier: "aes-game build renderiza templates de graphs/ + assets/manifest.yaml e gera um projeto Godot válido (project.godot, scenes/, scripts/)"
+ticket: {type: fix, title: "Implementar renderização de templates build.py → projeto Godot"}
+duplicate_of: ""
+
+id: F-03
+lenses: [correctness, missing-capability]
+severity: BLOCKER
+statement: "aes-game assets discover/download/verify são placeholders que não fazem scraping real da itch.io, não baixam ativos nem verificam licenças."
+evidence_kind: file
+evidence: "src/aes_game/commands/assets.py:55 — console.print('[yellow]⚠ Asset discovery not yet implemented[/yellow]')"
+closure_condition: "auto: cd /home/rodolfo/Secretária/aes-game-builder && PYTHONPATH=src python3 -m aes_game assets discover --tags platformer 2>&1 | grep -c 'not yet implemented'"
+falsifier: "aes-game assets discover busca ativos reais na itch.io, filtra por licença (CC0/CC-BY/MIT/OGA-BY) e registra no catálogo SQLite"
+ticket: {type: fix, title: "Implementar scraping real da itch.io + catálogo + verificação de licença"}
+duplicate_of: ""
+
+id: F-04
+lenses: [correctness, missing-capability]
+severity: MAJOR
+statement: "aes-game test ui/ux é um placeholder que não executa Playwright nem Godot headless, nem valida FC-1..FC-9."
+evidence_kind: file
+evidence: "src/aes_game/commands/test.py:41 — console.print('[yellow]⚠ UI testing not yet implemented[/yellow]')"
+closure_condition: "auto: cd /home/rodolfo/Secretária/aes-game-builder && PYTHONPATH=src python3 -m aes_game test ui --mode web 2>&1 | grep -c 'not yet implemented'"
+falsifier: "aes-game test ui executa testes Playwright/Godot e reporta resultados reais de pass/fail"
+ticket: {type: fix, title: "Implementar runner de testes Playwright + Godot headless + validação UX FC-1..FC-9"}
+duplicate_of: ""
+
+id: F-05
+lenses: [correctness, missing-capability]
+severity: MAJOR
+statement: "aes-game verify é um placeholder que não executa o pipeline AES de 5 fases (Plan→Build→Verify→Review→Learn) com gates."
+evidence_kind: file
+evidence: "src/aes_game/commands/verify.py:43 — console.print('[yellow]⚠ AES verification not yet implemented[/yellow]')"
+closure_condition: "auto: cd /home/rodolfo/Secretária/aes-game-builder && PYTHONPATH=src python3 -m aes_game verify --phase all 2>&1 | grep -c 'not yet implemented'"
+falsifier: "aes-game verify --phase all executa as 5 fases e reporta gates PASS/FAIL com código de saída apropriado"
+ticket: {type: fix, title: "Implementar verificação de pipeline AES de 5 fases com gates"}
+duplicate_of: ""
+
+id: F-06
+lenses: [correctness, missing-capability]
+severity: MAJOR
+statement: "aes-game graph generate é um placeholder que não sintetiza Mermaid graphs a partir do brainstorming."
+evidence_kind: file
+evidence: "src/aes_game/commands/graph.py:47 — console.print('[yellow]⚠ Graph generation not yet implemented[/yellow]')"
+closure_condition: "auto: cd /home/rodolfo/Secretária/aes-game-builder && PYTHONPATH=src python3 -m aes_game graph generate --help > /dev/null && python3 -c \"import subprocess; r=subprocess.run(['python3','-m','aes_game','graph','generate'],capture_output=True,text=True); print('not_implemented' in r.stdout)\""
+falsifier: "aes-game graph generate produz arquivos graphs/*.mmd válidos a partir do output do brainstorming"
+ticket: {type: fix, title: "Implementar geração de Mermaid graphs a partir do brainstorming"}
+duplicate_of: ""
+
+id: F-07
+lenses: [tests]
+severity: MAJOR
+statement: "Cobertura de testes é 55%, abaixo da meta de 80% (T003); não há testes para init/build/assets/test/verify/graph."
+evidence_kind: command
+evidence: "make test → 'Total coverage: 55.42%' (observado em 2026-12-04); tests/ contém apenas test_main, test_smoke, test_brainstorm, test_brainstorm_command, test_graph_validate, test_asset_sources"
+closure_condition: "auto: cd /home/rodolfo/Secretária/aes-game-builder && make test 2>&1 | grep -oP 'Total coverage: \\K[0-9.]+' | awk '{exit ($1 < 80)}'"
+falsifier: "make test reporta cobertura >= 80%"
+ticket: {type: fix, title: "Elevar cobertura de testes para 80% (T003)"}
+duplicate_of: ""
+
+id: F-08
+lenses: [tests]
+severity: MAJOR
+statement: "Não há testes de integração end-to-end (init → brainstorm → build → test → verify); cada comando é testado isoladamente, se for testado."
+evidence_kind: file
+evidence: "tests/ não contém nenhum teste que exercite dois ou mais comandos em sequência ou que gere um projeto completo e o valide com godot --check-only"
+closure_condition: "auto: cd /home/rodolfo/Secretária/aes-game-builder && ls tests/ | grep -ciE 'integration|e2e|end.to.end'"
+falsifier: "Existe pelo menos um teste de integração que gera um projeto via init e valida com godot --check-only"
+ticket: {type: fix, title: "Adicionar testes de integração end-to-end para o pipeline completo"}
+duplicate_of: ""
+
+id: F-09
+lenses: [epistemic]
+severity: MINOR
+statement: "current_ticket não está definido em aes/kanban.md, então o hook de pré-commit pula a gate de verificação (scripts/verify-implementation.sh) sem avaliar o ticket em curso."
+evidence_kind: file
+evidence: "aes/kanban.md não contém a linha 'current_ticket:'; .aes/hooks/pre-commit.sh: linha ~120 — if [ -z "$CURRENT_TICKET" ] ... skipping verification gate"
+closure_condition: "auto: cd /home/rodolfo/Secretária/aes-game-builder && grep -c 'current_ticket:' aes/kanban.md"
+falsifier: "aes/kanban.md contém current_ticket definido e o pré-commit executa a gate de verificação para esse ticket"
+ticket: {type: fix, title: "Definir current_ticket no kanban e garantir que o pré-commit rode a gate de verificação"}
+duplicate_of: ""
+
+id: F-10
+lenses: [architecture, documentation]
+severity: MINOR
+statement: "DESIGN.md (antes da revisão T011) e o roadmap referenciam módulos que não existem no código (perspectives/, godot_headless.py, shadow.py, hostile.py, kanban.py), criando expectativa falsa de funcionalidade."
+evidence_kind: file
+evidence: "docs/DESIGN.md (versão pré-T011) listava aes/shadow.py, aes/hostile.py, aes/kanban.py, testing/godot_headless.py, testing/ux_checks.py, personas/perspectives/ — nenhum existe em src/aes_game/"
+closure_condition: "auto: cd /home/rodolfo/Secretária/aes-game-builder && for m in shadows hostile kanban godot_headless ux_checks perspectives; do test -f src/aes_game/aes/$m.py 2>/dev/null || test -d src/aes_game/personas/$m 2>/dev/null || echo \"missing: $m\"; done"
+falsifier: "Todos os módulos referenciados em DESIGN.md existem em src/aes_game/ ou o documento não os menciona como existentes"
+ticket: {type: fix, title: "Alinhar DESIGN.md com módulos reais existentes ou implementar os módulos em falta"}
+duplicate_of: ""
