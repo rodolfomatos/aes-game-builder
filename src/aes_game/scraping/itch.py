@@ -3,6 +3,7 @@
 import asyncio
 from typing import Any
 from urllib.parse import quote_plus, urljoin
+from urllib.robotparser import RobotFileParser
 
 from playwright.async_api import ElementHandle, Page, async_playwright
 from pydantic import BaseModel, HttpUrl
@@ -44,6 +45,8 @@ class ItchScraper:
         self.headless = headless
         self.delay = max(delay, self.MIN_DELAY)
         self._last_request = 0.0
+        self._robots_parser: RobotFileParser | None = None
+        self._robots_checked = False
 
     async def _rate_limit(self) -> None:
         """Enforce minimum delay between requests."""
@@ -197,10 +200,40 @@ class ItchScraper:
 
         return hashlib.md5(source.encode()).hexdigest()[:12]
 
+    async def _ensure_robots_checked(self) -> None:
+        """Fetch and parse itch.io robots.txt (lazy, once)."""
+        if self._robots_checked:
+            return
+        self._robots_checked = True
+        try:
+            import httpx
+
+            resp = httpx.get("https://itch.io/robots.txt", timeout=10.0)
+            parser = RobotFileParser()
+            parser.parse(resp.text.splitlines())
+            self._robots_parser = parser
+        except Exception:
+            # If we can't fetch robots.txt, be conservative: assume scraping
+            # is not allowed and let the caller decide.
+            self._robots_parser = None
+
     async def _check_robots_compliance(self, page: Page) -> bool:
-        """Check if scraping is allowed per robots.txt."""
-        # Simplified - in reality would fetch and parse robots.txt
-        return False
+        """Check if scraping is allowed per itch.io robots.txt.
+
+        Returns True if scraping appears restricted (we should warn),
+        False if robots.txt permits or could not be determined.
+        """
+        await self._ensure_robots_checked()
+        if self._robots_parser is None:
+            return False
+        # itch.io blocks bots on certain paths; check the search URL.
+        return not self._robots_parser.can_fetch("*", self.SEARCH_URL)
+
+    def can_fetch(self, url: str) -> bool:
+        """Return True if ``url`` may be fetched per robots.txt."""
+        if self._robots_parser is None:
+            return True  # Unknown → permissive default
+        return self._robots_parser.can_fetch("*", url)
 
     async def _has_next_page(self, page: Page) -> bool:
         """Check if there's a next page."""

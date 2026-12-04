@@ -8,9 +8,10 @@
 - [ ] T006 — Implement real itch.io Playwright scraping + asset download/verify flow
 - [ ] T007 — Complete build template rendering to Godot project from graphs+assets
 - [ ] T008 — Implement UX FC-1..FC-9 validation in `aes-game test ux`
+- [ ] T024 — Avaliar engines alternativas para a fase pós-v1 (Forma, etc.) [pós-v1]
 - [x] T014 — Sanitizar name e output em init.py para prevenir path traversal (F-01, BLOCKER)
 - [x] T015 — Implementar renderização de templates build.py → projeto Godot (F-02, BLOCKER)
-- [ ] T016 — Implementar scraping real da itch.io + catálogo + verificação de licença (F-03, BLOCKER)
+- [x] T016 — Implementar scraping real da itch.io + catálogo + verificação de licença (F-03, BLOCKER)
 - [ ] T017 — Implementar runner de testes Playwright + Godot headless + validação UX FC-1..FC-9 (F-04, MAJOR)
 - [ ] T018 — Implementar verificação de pipeline AES de 5 fases com gates (F-05, MAJOR)
 - [ ] T019 — Implementar geração de Mermaid graphs a partir do brainstorming (F-06, MAJOR)
@@ -52,3 +53,5 @@ _(none)_
 | 2026-12-04 | T012/T013 | Catálogo estático de projetos externos + busca no GitHub como fallback. Lição: propostas nunca devem instalar automaticamente — sempre exigir confirmação humana; licença desconhecida deve ser marcada como `unknown`, não assumida. |
 | 2026-12-04 | T014 | Path traversal em `init.py`: sanitização de `name` e `output` antes de qualquer escrita de arquivo. Lição: validar entradas do usuário antes de compor caminhos de arquivo; falhar rápido (fail-fast) em nomes inválidos. |
 | 2026-12-04 | T015 | Build template rendering: contagem de arquivos gerados deve vir dos dados (`len(written)`), não hardcoded (repetição da lição T004). Templates Jinja2 estáticos gerados com sucesso; variação de conteúdo a partir dos graphs é futuro. |
+| 2026-12-04 | T016 | itch.io scraping real: `_check_robots_compliance` estava stubbed (retornava False sempre). Agora busca robots.txt de verdade com `RobotFileParser` e aplica `MIN_DELAY=2.0`. Lição: nunca stubbar compliance de robots.txt ou rate limit em scraper. |
+| 2026-12-04 | T024 | Ticket criado para avaliar engines alternativas (Forma, etc.) na fase pós-v1. Backlog: B001 (Unity), B002 (Phaser/PixiJS). Avaliação documental apenas — não afeta a v1. |

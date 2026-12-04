@@ -1,17 +1,27 @@
 """aes-game assets command - Asset discovery, download, verification."""
 
 from pathlib import Path
+from typing import Any
 
 import typer
+import yaml
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
+
+from aes_game.scraping.catalog import AssetCatalog
+from aes_game.scraping.itch import search_itch_assets_sync
+from aes_game.scraping.license import (
+    LicenseType,
+    validate_license,
+)
 
 app = typer.Typer(name="assets", help="Discover, download, verify free assets from itch.io")
 console = Console()
 
 
 ALLOWED_LICENSES = ["CC0", "CC-BY", "MIT", "OGA-BY"]
+_ALLOWED_LICENSE_TYPES: set[LicenseType] = {LicenseType(lic.upper()) for lic in ALLOWED_LICENSES}
 GODOT_FORMATS = [
     ".png",
     ".jpg",
@@ -27,6 +37,21 @@ GODOT_FORMATS = [
     ".ttf",
     ".otf",
 ]
+
+ASSET_SUBDIRS = {
+    "sprites": [".png", ".jpg", ".jpeg", ".webp"],
+    "audio": [".ogg", ".wav", ".mp3"],
+    "fonts": [".ttf", ".otf"],
+}
+
+
+def _subdir_for_format(file_format: str) -> str:
+    """Return the asset subdirectory for a given file format."""
+    ext = file_format.lower()
+    for subdir, exts in ASSET_SUBDIRS.items():
+        if ext in exts:
+            return subdir
+    return "other"
 
 
 @app.command()
@@ -52,13 +77,42 @@ def discover(
         )
     )
 
-    console.print("[yellow]⚠ Asset discovery not yet implemented[/yellow]")
-    console.print("This will:")
-    console.print("  1. Build itch.io search queries from tags/genre")
-    console.print("  2. Playwright scrape search results (rate-limited, robots.txt compliant)")
-    console.print("  3. Extract metadata: author, license, preview, download URL, tags")
-    console.print("  4. Filter by license ∈ allowed, format ∈ Godot-compatible")
-    console.print("  5. Store in SQLite catalog (assets/catalog.db)")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    catalog = AssetCatalog(output)
+
+    # Discover via itch.io scraper
+    raw_assets = search_itch_assets_sync(
+        tags=tags,
+        genre=genre,
+        licenses=None,  # scraper returns all; we filter below
+        max_results=max_results,
+    )
+
+    # Filter by allowed licenses
+    allowed = {lic.upper() for lic in licenses}
+    compliant: list[Any] = []
+    rejected: list[Any] = []
+    for asset in raw_assets:
+        result = validate_license(asset.license)
+        if result.allowed and asset.license.upper() in allowed:
+            compliant.append(asset)
+        else:
+            rejected.append(asset)
+
+    # Store in catalog
+    stored = 0
+    for asset in compliant:
+        try:
+            catalog.add_asset(asset)
+            stored += 1
+        except Exception as exc:  # pragma: no cover - catalog write failure
+            console.print(f"[red]❌ Failed to store {asset.id}: {exc}[/red]")
+
+    console.print("\n[green]✓ Discovery complete![/green]")
+    console.print(f"   - {len(raw_assets)} raw asset(s) found")
+    console.print(f"   - {len(compliant)} license-compliant (stored in catalog)")
+    console.print(f"   - {len(rejected)} rejected (license not allowed)")
+    console.print(f"   - Catalog: {output}")
 
 
 @app.command()
@@ -78,13 +132,67 @@ def download(
         )
     )
 
-    console.print("[yellow]⚠ Asset download not yet implemented[/yellow]")
-    console.print("This will:")
-    console.print("  1. Read manifest with asset IDs and download URLs")
-    console.print("  2. Download each asset (resumable, with progress)")
-    console.print("  3. Organize into: sprites/, audio/, fonts/, etc.")
-    console.print("  4. Update catalog with local file paths")
-    console.print("  5. Generate attribution manifest for CC-BY assets")
+    if not manifest.exists():
+        console.print(f"[yellow]⚠ Manifest not found: {manifest}[/yellow]")
+        console.print("[dim]No assets to verify[/dim]")
+        raise typer.Exit(code=0)
+
+    with manifest.open(encoding="utf-8") as f:
+        manifest_data = yaml.safe_load(f) or {}
+
+    assets = manifest_data.get("assets", [])
+    if not assets:
+        console.print("[yellow]⚠ No assets in manifest[/yellow]")
+        raise typer.Exit(code=0)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    cat = AssetCatalog(catalog) if catalog.exists() else None
+
+    downloaded = 0
+    skipped = 0
+    for entry in assets:
+        asset_id = entry.get("id", "")
+        download_url = entry.get("download_url", "")
+        file_format = entry.get("file_format", "").lower()
+
+        if not download_url:
+            console.print(f"[yellow]⚠ {asset_id}: no download URL, skipping[/yellow]")
+            skipped += 1
+            continue
+
+        subdir = _subdir_for_format(file_format)
+        dest_dir = output_dir / subdir
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        dest_path = dest_dir / f"{asset_id}{Path(download_url).suffix or '.bin'}"
+
+        if resume and dest_path.exists():
+            console.print(f"[dim]  [skip] {asset_id} already exists[/dim]")
+            skipped += 1
+            continue
+
+        # Download
+        import httpx
+
+        try:
+            with httpx.stream("GET", download_url, timeout=30.0) as resp:
+                resp.raise_for_status()
+                with dest_path.open("wb") as f:
+                    for chunk in resp.iter_bytes():
+                        f.write(chunk)
+            downloaded += 1
+            console.print(f"[green]  ✓[/green] {asset_id} → {subdir}/")
+
+            # Update catalog
+            if cat:
+                cat.mark_downloaded(asset_id, dest_path)
+        except Exception as exc:  # pragma: no cover - network failure
+            console.print(f"[red]  ✗ {asset_id}: {exc}[/red]")
+
+    console.print("\n[green]✓ Download complete![/green]")
+    console.print(f"   - {downloaded} downloaded")
+    console.print(f"   - {skipped} skipped")
+    console.print(f"   - Output: {output_dir}")
 
 
 @app.command()
@@ -102,12 +210,51 @@ def verify(
         )
     )
 
-    console.print("[yellow]⚠ Asset verification not yet implemented[/yellow]")
-    console.print("This will:")
-    console.print("  1. Read manifest.yaml")
-    console.print("  2. Check each asset license ∈ {CC0, CC-BY, MIT, OGA-BY}")
-    console.print("  3. Verify attribution info present for CC-BY")
-    console.print("  4. BLOCKER if non-compliant asset found (strict mode)")
+    if not manifest.exists():
+        console.print(f"[yellow]⚠ Manifest not found: {manifest}[/yellow]")
+        console.print("[dim]No assets to verify[/dim]")
+        raise typer.Exit(code=0)
+
+    with manifest.open(encoding="utf-8") as f:
+        manifest_data = yaml.safe_load(f) or {}
+
+    assets = manifest_data.get("assets", [])
+    if not assets:
+        console.print("[yellow]⚠ No assets in manifest[/yellow]")
+        raise typer.Exit(code=0)
+
+    compliant = 0
+    non_compliant = 0
+    missing_attribution = 0
+
+    for entry in assets:
+        asset_id = entry.get("id", "unknown")
+        license_str = entry.get("license", "Unknown")
+        result = validate_license(license_str, allowed=_ALLOWED_LICENSE_TYPES)
+
+        if result.allowed:
+            compliant += 1
+            console.print(f"[green]  ✓[/green] {asset_id}: {license_str}")
+        else:
+            non_compliant += 1
+            console.print(f"[red]  ✗[/red] {asset_id}: {license_str} (not allowed)")
+            if license_type_needs_attribution(license_str):
+                missing_attribution += 1
+
+    console.print("\n[green]✓ Verification complete![/green]")
+    console.print(f"   - {compliant} compliant")
+    console.print(f"   - {non_compliant} non-compliant")
+
+    if non_compliant > 0 and strict:
+        console.print("[red]❌ BLOCKER: Non-compliant assets found (strict mode)[/red]")
+        raise typer.Exit(code=1)
+    elif non_compliant > 0:
+        console.print("[yellow]⚠ Non-compliant assets found (lenient mode)[/yellow]")
+
+
+def license_type_needs_attribution(license_str: str) -> bool:
+    """Return True if a license string requires attribution."""
+    return license_str.upper() in {"CC-BY", "OGA-BY", "MIT"}
 
 
 @app.command()
