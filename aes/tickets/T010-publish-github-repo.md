@@ -58,3 +58,5 @@ moves forward.
 - Initial push: `master -> master` at `6a5d18e6d76240fafac10dc097ac770873827d43`.
 - `make check` → exit 0 immediately before the push.
 - Staged tree: 70 files; grep for `mypy_cache|pytest_cache|ruff_cache|egg-info|.coverage|coverage.xml` → none.
+- CI trigger fixed to include `master` and `pip install -e ".[dev]"`; GitHub Actions run
+  [`47355707952`](https://github.com/rodolfomatos/aes-game-builder/actions/runs/47355707952) → **success**. 
