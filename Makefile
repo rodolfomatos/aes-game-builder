@@ -23,7 +23,7 @@ export PYTHONPATH := src:$(PYTHONPATH)
 
 setup:
 	@echo "Setting up $(AES_LANGUAGE)..."
-	uv sync 2>/dev/null || pip install -e . --dev
+	uv sync 2>/dev/null || pip install -e ".[dev]"
 
 run:
 	@$(AES_RUN)
