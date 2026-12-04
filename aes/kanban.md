@@ -11,7 +11,7 @@
 
 ## In Progress
 
-_(none)_
+- [ ] T012 — Catálogo estático de projetos externos + busca no GitHub + recomendação no brainstorming
 
 ## In Review
 

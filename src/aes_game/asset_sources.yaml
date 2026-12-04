@@ -1,0 +1,150 @@
+# Catálogo estático de projetos externos úteis para jogos gerados pelo AES Game Builder.
+#
+# Cada entrada é um projeto externo (bibliotecas Godot, ferramentas de ativos,
+# motores físicos, etc.) que pode complementar um jogo gerado. O AES usa este
+# catálogo durante o brainstorming para recomendar projetos que resolvam
+# necessidades identificadas, sem reinventar a roda.
+#
+# Campos:
+#   id: identificador único (slug)
+#   name: nome do projeto
+#   type: godot_extension | external_tool | gdscript_library | asset_pack
+#   repo: URL do repositório GitHub (ou site oficial)
+#   license: licença do projeto (MIT, Apache-2.0, CC0, etc.)
+#   godot_versions: versões do Godot com que é compatível (conhecidas)
+#   produces: o que o projeto entrega ao jogo (physics, terrain, particles, ...)
+#   install_hint: como instalar (submodule, release ZIP, gdscript copy, ...)
+#   status: candidate (proposto, não verificado) | verified (usado com sucesso)
+#   notes: observações livres
+
+- id: jolt-physics
+  name: JoltPhysics
+  type: godot_extension
+  repo: https://github.com/jrouwe/joltphysics
+  license: MIT
+  godot_versions: ["4.3", "4.4"]
+  produces: ["physics", "collision", "rigid-body"]
+  install_hint: "GDExtension em addons/jolt-physics/"
+  status: candidate
+  notes: "Física 3D rígida, performante. Boa para plataformas e jogos 3D."
+
+- id: terrain3d
+  name: Terrain3D
+  type: godot_extension
+  repo: https://github.com/TokisanGames/Terrain3D
+  license: MIT
+  godot_versions: ["4.3", "4.4"]
+  produces: ["terrain", "voxel", "landscape"]
+  install_hint: "GDExtension em addons/terrain3d/"
+  status: candidate
+  notes: "Terreno 3D com edição em tempo real, LOD e texturização por camadas."
+
+- id: material-maker
+  name: Material Maker
+  type: external_tool
+  repo: https://github.com/RodZill4/material-maker
+  license: GPL-3.0
+  godot_versions: []
+  produces: ["materials", "textures"]
+  install_hint: "Ferramenta externa; exportar texturas para assets/"
+  status: candidate
+  notes: "Gerador procedural de materiais/texturas. Licença GPL — verificar compatibilidade antes de incluir num jogo comercial."
+
+- id: effekseer
+  name: Effekseer
+  type: external_tool
+  repo: https://github.com/effekseer/Effekseer
+  license: MIT
+  godot_versions: ["4.3"]
+  produces: ["particles", "visual-effects"]
+  install_hint: "Ferramenta externa; exportar efeitos para assets/"
+  status: candidate
+  notes: "Criador de efeitos de partícula. Exporta para formatos compatíveis com Godot."
+
+- id: effekseer-for-godot
+  name: Effekseer for Godot
+  type: godot_extension
+  repo: https://github.com/effekseer/EffekseerForGodot
+  license: MIT
+  godot_versions: ["4.3"]
+  produces: ["particles", "visual-effects"]
+  install_hint: "Addon em addons/effekseer/"
+  status: candidate
+  notes: "Integração do Effekseer no Godot."
+
+- id: godot-voxel
+  name: Godot Voxel
+  type: godot_extension
+  repo: https://github.com/Zylann/godot_voxel
+  license: MIT
+  godot_versions: ["4.3", "4.4"]
+  produces: ["terrain", "voxel", "world-generation"]
+  install_hint: "GDExtension em addons/godot_voxel/"
+  status: candidate
+  notes: "Terreno voxel, mundo infinito, edição em tempo real."
+
+- id: recast-navigation
+  name: RecastNavigation
+  type: godot_extension
+  repo: https://github.com/recastnavigation/recastnavigation
+  license: zlib
+  godot_versions: ["4.3"]
+  produces: ["navigation", "navmesh", "pathfinding"]
+  install_hint: "GDExtension ou módulo em addons/recast-navigation/"
+  status: candidate
+  notes: "Navegação e pathfinding (navmesh) para jogos 3D."
+
+- id: ozz-animation
+  name: ozz-animation
+  type: godot_extension
+  repo: https://github.com/guillaumeblanc/ozz-animation
+  license: MIT
+  godot_versions: ["4.3"]
+  produces: ["animation", "skeletal-animation"]
+  install_hint: "GDExtension em addons/ozz-animation/"
+  status: candidate
+  notes: "Animação esquelética compressa e runtime eficiente."
+
+- id: godot-forge
+  name: Godot Forge
+  type: godot_extension
+  repo: https://github.com/gregario/godot-forge
+  license: MIT
+  godot_versions: ["4.3", "4.4"]
+  produces: ["tools", "utilities", "editor"]
+  install_hint: "Addon em addons/godot-forge/"
+  status: candidate
+  notes: "Conjunto de ferramentas e utilitários para o editor Godot."
+
+- id: state-machine-lite
+  name: State Machine Lite
+  type: gdscript_library
+  repo: https://github.com/godot-forge/state-machine-lite-godot
+  license: MIT
+  godot_versions: ["4.3", "4.4"]
+  produces: ["ai", "state-machine", "behaviour"]
+  install_hint: "Copiar GDScripts para scripts/"
+  status: candidate
+  notes: "Máquina de estados leve em GDScript puro."
+
+- id: meshoptimizer
+  name: meshoptimizer
+  type: godot_extension
+  repo: https://github.com/zeux/meshoptimizer
+  license: MIT
+  godot_versions: ["4.3"]
+  produces: ["mesh-optimization", "performance"]
+  install_hint: "GDExtension ou biblioteca nativa em addons/"
+  status: candidate
+  notes: "Otimização de malhas (simplificação, indexação, compressão)."
+
+- id: fast-noise-2
+  name: FastNoise2
+  type: gdscript_library
+  repo: https://github.com/Auburn/FastNoise2
+  license: MIT
+  godot_versions: ["4.3", "4.4"]
+  produces: ["procedural-noise", "terrain-generation"]
+  install_hint: "Copiar GDScripts para scripts/"
+  status: candidate
+  notes: "Ruído procedural para terreno, texturas e geração de mundo."

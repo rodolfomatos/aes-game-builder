@@ -172,8 +172,14 @@ def brainstorm(
                 conflicts=result.graph_fragments.get("conflicts", []),
             )
 
+        concept_str = (
+            f"{prompt_data['concept']} | Genre: {prompt_data['genre']} | "
+            f"Theme: {prompt_data['theme']} | Age: {prompt_data['target_age']} | "
+            f"Core: {prompt_data['core_mechanic']}"
+        )
+
         synthesizer = PersonaSynthesizer()
-        synthesis = synthesizer.synthesize(persona_outputs)
+        synthesis = synthesizer.synthesize(persona_outputs, concept=concept_str)
 
         # Write output docs
         output_dir = output or Path.cwd()

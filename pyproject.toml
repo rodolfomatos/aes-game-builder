@@ -80,7 +80,7 @@ plugins = ["pydantic.mypy"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["pydantic.*", "pydantic_settings.*"]
+module = ["pydantic.*", "pydantic_settings.*", "yaml"]
 ignore_missing_imports = true
 
 [tool.coverage.run]
@@ -120,4 +120,4 @@ exclude_lines = [
 #   types: [python]
 #   args: ["--cov=src", "--cov-fail-under=80"]
 [tool.setuptools.package-data]
-aes_game = ["py.typed"]
+aes_game = ["py.typed", "*.yaml"]

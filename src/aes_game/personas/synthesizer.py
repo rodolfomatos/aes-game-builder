@@ -1,10 +1,11 @@
 """Cross-persona synthesis - Conflict detection and hostile analysis."""
 
 from collections.abc import Callable
-from typing import TypedDict
+from typing import Any, TypedDict
 
 from pydantic import BaseModel
 
+from aes_game.asset_sources import load_sources, suggest_for_concept
 from aes_game.personas.registry import PersonaInsight, PersonaOutput
 
 
@@ -83,9 +84,24 @@ class PersonaSynthesizer:
     def __init__(self) -> None:
         self.conflicts: list[Conflict] = []
         self.hostile_analyses: list[HostileAnalysis] = []
+        self.external_project_suggestions: list[dict[str, Any]] = []
 
-    def synthesize(self, persona_outputs: dict[str, PersonaOutput]) -> SynthesisOutput:
-        """Synthesize all persona outputs into unified design."""
+    def synthesize(
+        self,
+        persona_outputs: dict[str, PersonaOutput],
+        concept: str | None = None,
+    ) -> SynthesisOutput:
+        """Synthesize all persona outputs into unified design.
+
+        Parameters
+        ----------
+        persona_outputs:
+            Outputs from each persona.
+        concept:
+            Optional game concept description.  When provided, the catalogue of
+            external projects is consulted and matching projects are recommended
+            in the generated docs.
+        """
 
         # 1. Collect all insights
         all_insights: list[PersonaInsight] = []
@@ -106,8 +122,18 @@ class PersonaSynthesizer:
         # 4. Merge graph fragments
         merged_graphs = self._merge_graphs(persona_outputs)
 
-        # 5. Generate updated docs
-        updated_docs = self._generate_docs(persona_outputs, merged_graphs)
+        # 5. Recommend external projects that match the concept
+        self.external_project_suggestions = []
+        if concept:
+            try:
+                catalogue = load_sources()
+                self.external_project_suggestions = suggest_for_concept(catalogue, concept)
+            except Exception:
+                # Catalogue problems must not break synthesis.
+                self.external_project_suggestions = []
+
+        # 6. Generate updated docs
+        updated_docs = self._generate_docs(persona_outputs, merged_graphs, self.external_project_suggestions)
 
         return SynthesisOutput(
             unified_insights=all_insights,
@@ -253,8 +279,14 @@ class PersonaSynthesizer:
         }
         return templates.get(graph_type, f"graph TD\n    A[{graph_type}] --> B[TODO]")
 
-    def _generate_docs(self, outputs: dict[str, PersonaOutput], graphs: dict[str, str]) -> dict[str, str]:
+    def _generate_docs(
+        self,
+        outputs: dict[str, PersonaOutput],
+        graphs: dict[str, str],
+        external_suggestions: list[dict[str, Any]] | None = None,
+    ) -> dict[str, str]:
         """Generate updated documentation from synthesis."""
+        external_suggestions = external_suggestions or []
 
         # VISION.md
         vision_sections: list[str] = []
@@ -296,6 +328,10 @@ class PersonaSynthesizer:
                 for ha in self.hostile_analyses
             ])
         }
+
+## External Project Recommendations
+
+{self._format_external_suggestions(external_suggestions)}
 """
 
         # REQUIREMENTS.md additions
@@ -322,6 +358,10 @@ class PersonaSynthesizer:
 
 - Engine: Godot 4.3+
 - Assets: CC0, CC-BY, MIT, OGA-BY only
+
+## External Project Recommendations
+
+{self._format_external_suggestions(external_suggestions)}
 """
 
         # PERSONAS.md
@@ -340,8 +380,33 @@ class PersonaSynthesizer:
             "PERSONAS.md": personas_content,
         }
 
+    def _format_external_suggestions(self, suggestions: list[dict[str, Any]]) -> str:
+        """Format external project suggestions as markdown."""
+        if not suggestions:
+            return "_No external projects matched the concept. Consider searching GitHub for relevant libraries._"
 
-def synthesize_personas(persona_outputs: dict[str, PersonaOutput]) -> SynthesisOutput:
+        lines: list[str] = []
+        for entry in suggestions:
+            lines.append(f"### {entry.get('name', 'Unknown')}")
+            lines.append(f"- **ID**: {entry.get('id', '-')}")
+            lines.append(f"- **Type**: {entry.get('type', '-')}")
+            lines.append(f"- **License**: {entry.get('license', '-')}")
+            lines.append(f"- **Godot versions**: {', '.join(entry.get('godot_versions', [])) or '-'}")
+            lines.append(f"- **Produces**: {', '.join(entry.get('produces', []))}")
+            lines.append(f"- **Repo**: {entry.get('repo', '-')}")
+            lines.append(f"- **Install**: {entry.get('install_hint', '-')}")
+            lines.append(f"- **Status**: {entry.get('status', '-')}")
+            notes = entry.get("notes")
+            if notes:
+                lines.append(f"- **Notes**: {notes}")
+            lines.append("")
+        return chr(10).join(lines)
+
+
+def synthesize_personas(
+    persona_outputs: dict[str, PersonaOutput],
+    concept: str | None = None,
+) -> SynthesisOutput:
     """Convenience function to synthesize persona outputs."""
     synthesizer = PersonaSynthesizer()
-    return synthesizer.synthesize(persona_outputs)
+    return synthesizer.synthesize(persona_outputs, concept=concept)
