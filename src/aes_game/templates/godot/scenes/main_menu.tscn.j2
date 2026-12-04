@@ -1,0 +1,58 @@
+[gd_scene load_steps=3 format=3 uid="uid://main_menu"]
+
+[sub_resource type="FontFile" id="main_font"]
+path = "res://assets/fonts/default.ttf"
+
+[sub_resource type="StyleBoxFlat" id="style_button"]
+bg_color = Color(0.2, 0.6, 1, 1)
+corner_radius = 8
+
+[node name="MainMenu" type="Control"]
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+name = "MainMenu"
+node_path = "MainMenu"
+
+[child name="VBoxContainer" type="VBoxContainer"]
+anchors_preset = 15
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+alignment = 1
+custom_constants/separation = 24
+
+[child name="TitleLabel" type="Label"]
+anchors_preset = 15
+custom_fonts/font = SubResource("main_font")
+custom_constants/font_size = 48
+text = "{{ game_name }}"
+size_flags_horizontal = 3
+size_flags_vertical = 0
+
+[child name="PlayButton" type="Button"]
+anchors_preset = 15
+custom_constants/min_size = Vector2(200, 50)
+text = "Play"
+theme_overrides/styles/button = SubResource("style_button")
+size_flags_horizontal = 3
+
+[child name="QuitButton" type="Button"]
+anchors_preset = 15
+custom_constants/min_size = Vector2(200, 50)
+text = "Quit"
+theme_overrides/styles/button = SubResource("style_button")
+size_flags_horizontal = 3
+
+[connection signal="pressed" from="PlayButton" to="." callable="_on_play_pressed"]
+[connection signal="pressed" from="QuitButton" to="." callable="_on_quit_pressed"]
+
+[script]
+source = "res://scripts/components/main_menu.gd"

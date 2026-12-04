@@ -1,8 +1,11 @@
 """aes-game build command - Template rendering and Godot export."""
 
 from pathlib import Path
+from typing import Any
 
+import jinja2
 import typer
+import yaml
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
@@ -12,6 +15,64 @@ console = Console()
 
 
 EXPORT_TARGETS = ["web", "windows", "linux", "macos"]
+
+TEMPLATE_MAP = [
+    ("project.godot.j2", "project.godot"),
+    ("scenes/main_menu.tscn.j2", "scenes/main_menu.tscn"),
+    ("scripts/autoloads/game_manager.gd.j2", "scripts/autoloads/game_manager.gd"),
+    ("scripts/components/player_controller.gd.j2", "scripts/components/player_controller.gd"),
+    ("export_presets.cfg.j2", "export_presets.cfg"),
+]
+
+
+def _load_graphs(graphs_dir: Path) -> dict[str, str]:
+    """Load all .mmd graph files from ``graphs_dir``."""
+    graphs: dict[str, str] = {}
+    if not graphs_dir.exists():
+        return graphs
+    for path in sorted(graphs_dir.glob("*.mmd")):
+        graphs[path.stem] = path.read_text(encoding="utf-8")
+    return graphs
+
+
+def _load_assets_manifest(manifest_path: Path) -> dict[str, Any]:
+    """Load the assets manifest YAML if it exists."""
+    if not manifest_path.exists():
+        return {}
+    with manifest_path.open(encoding="utf-8") as f:
+        data = yaml.safe_load(f)
+    return data if isinstance(data, dict) else {}
+
+
+def _render_templates(
+    templates_dir: Path,
+    output_dir: Path,
+    context: dict[str, Any],
+    dry_run: bool = False,
+) -> list[str]:
+    """Render all Godot templates with ``context`` into ``output_dir``.
+
+    Returns the list of written file paths (relative to ``output_dir``).
+    """
+    env = jinja2.Environment(
+        loader=jinja2.FileSystemLoader(str(templates_dir)),
+        keep_trailing_newline=True,
+    )
+
+    written: list[str] = []
+    for template_name, output_name in TEMPLATE_MAP:
+        template = env.get_template(template_name)
+        rendered = template.render(**context)
+
+        dest = output_dir / output_name
+        if dry_run:
+            console.print(f"[dim]  [dry-run] would write {dest}[/dim]")
+        else:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(rendered, encoding="utf-8")
+        written.append(output_name)
+
+    return written
 
 
 @app.command()
@@ -36,13 +97,63 @@ def build(
         )
     )
 
-    console.print("[yellow]⚠ Build not yet implemented[/yellow]")
-    console.print("This will:")
-    console.print("  1. Render all Jinja2 templates from graphs/ + assets/manifest.yaml")
-    console.print("  2. Generate complete Godot project (scenes, scripts, autoloads, UI)")
-    console.print("  3. Export to specified targets (web, windows, linux, macos)")
-    console.print("  4. Generate attribution manifest + license summary")
-    console.print("  5. Run verification gates if --verify")
+    project = project.resolve()
+    graphs_dir = project / "graphs"
+    manifest_path = project / "assets" / "manifest.yaml"
+
+    # 1. Validate graphs exist
+    graphs = _load_graphs(graphs_dir)
+    if not graphs:
+        console.print(
+            f"[red]❌ No graph files found in {graphs_dir}[/red]\nRun `aes-game graph generate` first to create graphs."
+        )
+        raise typer.Exit(code=1)
+
+    console.print(f"[green]✓[/green] Found {len(graphs)} graph(s): {', '.join(sorted(graphs))}")
+
+    # 2. Load assets manifest
+    assets = _load_assets_manifest(manifest_path)
+    if assets:
+        console.print(f"[green]✓[/green] Loaded asset manifest with {len(assets)} entry(ies)")
+    else:
+        console.print("[yellow]⚠[/yellow] No asset manifest found (optional)")
+
+    # 3. Determine output directory
+    build_dir = output or (project / "build")
+    build_dir = build_dir.resolve()
+    if clean and build_dir.exists():
+        import shutil
+
+        shutil.rmtree(build_dir)
+    build_dir.mkdir(parents=True, exist_ok=True)
+
+    # 4. Render templates
+    templates_dir = Path(__file__).parent.parent / "templates" / "godot"
+    context: dict[str, Any] = {
+        "game_name": project.name,
+        "graphs": graphs,
+        "assets": assets,
+        "input_actions": [
+            {"name": "ui_left", "key": "Left"},
+            {"name": "ui_right", "key": "Right"},
+            {"name": "ui_up", "key": "Up"},
+            {"name": "ui_down", "key": "Down"},
+        ],
+        "autoloads": [
+            {"name": "GameManager", "path": "scripts/autoloads/game_manager.gd"},
+        ],
+    }
+
+    written = _render_templates(templates_dir, build_dir, context, dry_run=False)
+
+    # 5. Report real count (derived from data, not hardcoded — T004 lesson)
+    console.print("\n[green]✅ Build complete![/green]")
+    console.print(f"   - {len(written)} file(s) written to {build_dir}")
+    for name in written:
+        console.print(f"      - {name}")
+
+    if verify:
+        console.print("\n[dim]Verification skipped (verify command not yet implemented)[/dim]")
 
 
 @app.command()
@@ -67,25 +178,36 @@ def render_templates(
         )
     )
 
-    console.print("[yellow]⚠ Template rendering not yet implemented[/yellow]")
-    console.print("Templates generated from each graph type:")
+    project = project.resolve()
+    graphs = _load_graphs(graphs_dir)
+    if not graphs:
+        console.print(f"[red]❌ No graph files found in {graphs_dir}[/red]")
+        raise typer.Exit(code=1)
 
-    templates = [
-        ("mechanic.mmd", "scripts/components/*.gd", "Player controller, enemy, collectible base classes"),
-        (
-            "progression.mmd",
-            "scenes/level_*.tscn, scripts/autoloads/progression.gd",
-            "Level scenes, save/load, unlocks",
-        ),
-        ("asset.mmd", "scripts/autoloads/resource_manager.gd, import scripts", "Texture/audio import settings"),
-        ("narrative.mmd", "scripts/systems/dialogue.gd, data/dialogue/*.yaml", "Dialogue system, narrative triggers"),
-        ("economy.mmd", "scripts/autoloads/economy.gd", "Currency, inventory, shop, upgrades"),
-        ("ux.mmd", "scenes/ui/*.tscn, scripts/components/ui/*.gd", "Menus, HUD, pause, settings, game over"),
-    ]
+    assets = _load_assets_manifest(assets_manifest)
 
-    for graph, outputs, desc in templates:
-        console.print(f"  [cyan]{graph}[/cyan] → {outputs}")
-        console.print(f"    {desc}")
+    templates_dir = Path(__file__).parent.parent / "templates" / "godot"
+    output_dir = project / "build"
+    context: dict[str, Any] = {
+        "game_name": project.name,
+        "graphs": graphs,
+        "assets": assets,
+        "input_actions": [
+            {"name": "ui_left", "key": "Left"},
+            {"name": "ui_right", "key": "Right"},
+            {"name": "ui_up", "key": "Up"},
+            {"name": "ui_down", "key": "Down"},
+        ],
+        "autoloads": [
+            {"name": "GameManager", "path": "scripts/autoloads/game_manager.gd"},
+        ],
+    }
+
+    written = _render_templates(templates_dir, output_dir, context, dry_run=dry_run)
+
+    console.print(f"\n[green]✓[/green] {len(written)} template(s) rendered")
+    if not dry_run:
+        console.print(f"   Output: {output_dir}")
 
 
 @app.command()

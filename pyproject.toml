@@ -120,4 +120,4 @@ exclude_lines = [
 #   types: [python]
 #   args: ["--cov=src", "--cov-fail-under=80"]
 [tool.setuptools.package-data]
-aes_game = ["py.typed", "*.yaml"]
+aes_game = ["py.typed", "*.yaml", "templates/**/*.j2"]

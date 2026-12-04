@@ -9,7 +9,7 @@
 - [ ] T007 — Complete build template rendering to Godot project from graphs+assets
 - [ ] T008 — Implement UX FC-1..FC-9 validation in `aes-game test ux`
 - [x] T014 — Sanitizar name e output em init.py para prevenir path traversal (F-01, BLOCKER)
-- [ ] T015 — Implementar renderização de templates build.py → projeto Godot (F-02, BLOCKER)
+- [x] T015 — Implementar renderização de templates build.py → projeto Godot (F-02, BLOCKER)
 - [ ] T016 — Implementar scraping real da itch.io + catálogo + verificação de licença (F-03, BLOCKER)
 - [ ] T017 — Implementar runner de testes Playwright + Godot headless + validação UX FC-1..FC-9 (F-04, MAJOR)
 - [ ] T018 — Implementar verificação de pipeline AES de 5 fases com gates (F-05, MAJOR)
@@ -51,3 +51,4 @@ _(none)_
 | 2026-12-04 | T011 | Documentação não refletia o código: `SUMMARY.md`/`TODO.md` afirmavam funcionalidades como concluídas que são placeholders; `DESIGN.md` citava módulos inexistentes; não existia `README.md`. Reescrever docs com o estado real e criar `README.md` honesto evita que agentes ou contribuidores futuros baseiem trabalho em afirmações falsas. |
 | 2026-12-04 | T012/T013 | Catálogo estático de projetos externos + busca no GitHub como fallback. Lição: propostas nunca devem instalar automaticamente — sempre exigir confirmação humana; licença desconhecida deve ser marcada como `unknown`, não assumida. |
 | 2026-12-04 | T014 | Path traversal em `init.py`: sanitização de `name` e `output` antes de qualquer escrita de arquivo. Lição: validar entradas do usuário antes de compor caminhos de arquivo; falhar rápido (fail-fast) em nomes inválidos. |
+| 2026-12-04 | T015 | Build template rendering: contagem de arquivos gerados deve vir dos dados (`len(written)`), não hardcoded (repetição da lição T004). Templates Jinja2 estáticos gerados com sucesso; variação de conteúdo a partir dos graphs é futuro. |
