@@ -16,3 +16,7 @@ env/
 .tmp/
 aes/verification/
 .llm_venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/

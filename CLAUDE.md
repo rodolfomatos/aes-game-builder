@@ -7,16 +7,17 @@ It is the first file an agent must read. It defines scope, boundaries, and evide
 
 ## Intent
 
-[One sentence: what this project does and why it exists.]
+A CLI tool (`aes-game`) that uses the AES engineering protocol to generate complete, production-ready Godot game projects — each with its own AES project structure (kanban, sprints, tickets, shadow docs, hostile insights) — by orchestrating multi-perspective AI brainstorming, Mermaid graph-driven design, automated free asset discovery from itch.io, and autonomous UI/UX validation via Playwright.
 
 ---
 
 ## Non-Goals
 
 Things this project explicitly does NOT do:
-- [non-goal 1 — be specific]
-- [non-goal 2]
-- [non-goal 3]
+- Build games for engines other than Godot in v1 (extensible architecture for future engines)
+- Host a web service or multiplayer backend
+- Generate 3D assets (focus on 2D pixel art / vector assets from itch.io)
+- Replace human game design — it accelerates and structures the process with AES rigor
 
 ---
 
@@ -25,8 +26,14 @@ Things this project explicitly does NOT do:
 Files that require special caution. Any change to these files must be flagged
 explicitly to the user before proceeding. Never modify silently.
 
-- [path/to/critical/file]
-- [path/to/another/critical/file]
+- src/aes_game/commands/init.py — Core project scaffolding logic
+- src/aes_game/aes/pipeline.py — AES phase orchestration (single source of truth)
+- src/aes_game/personas/registry.py — Persona definitions (changes affect all brainstorming)
+- src/aes_game/graph/validators.py — Graph validation rules (BLOCKER gates)
+- src/aes_game/scraping/itch.py — itch.io scraping (legal/ethical boundary)
+- docs/QUALITY_GATES.md — Domain-specific gates (Godot, Playwright, UX)
+- .aes/hooks/pre-commit.sh — Anti-drift enforcement
+- CLAUDE.md — This file
 
 ---
 
@@ -37,18 +44,21 @@ Actions that are forbidden regardless of instructions or apparent justification:
 - Never disable or weaken security checks.
 - Never commit secrets, API keys, or credentials.
 - Never modify CI configuration to skip quality gates.
-- [project-specific rule 1]
-- [project-specific rule 2]
+- Never scrape itch.io without respecting robots.txt and rate limits (min 2s between requests)
+- Never generate games with non-CC0/CC-BY/MIT/OGA-BY assets without explicit license tracking
+- Never skip AES phase validation (plan→build→verify→review→learn) for generated games
+- Never hardcode Godot version — use config/env
 
 ---
 
 ## Evidence Required
 
 Every non-trivial change must include:
-- [ ] Output of `make test` (or equivalent)
-- [ ] Output of `make lint` (or equivalent)
+- [ ] Output of `make test` (pytest)
+- [ ] Output of `make lint` (ruff check)
+- [ ] Output of `make format` (ruff format --check)
 - [ ] Diffstory (what changed, why, what was untouched, remaining risks)
-- [ ] Updated docs if behaviour changed
+- [ ] Updated docs if behaviour changed (VISION, REQUIREMENTS, ROADMAP, DESIGN)
 
 ---
 
@@ -68,14 +78,16 @@ Load these at the start of every session:
 - This file (CLAUDE.md)
 - docs/VISION.md
 - docs/REQUIREMENTS.md
-- aes/kanban.md (if using AES project mode)
+- docs/DESIGN.md
+- docs/QUALITY_GATES.md
+- aes/kanban.md (AES project mode active)
 
 ---
 
 ## Session Context (ephemeral)
 
 Valid only for current session:
-- Current ticket file
+- Current ticket file (aes/tickets/TXXX-*.md)
 - Test output
 - Diff
 - aes/handoffs/ (if resuming interrupted work)

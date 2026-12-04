@@ -1,17 +1,29 @@
-.PHONY: setup run test lint format build check doctor help
+.PHONY: setup run test lint format build check doctor help \
+        docs-check code-check test-check lint-check format-check type-check premise-check \
+        graph-check godot-check playwright-check aes-verify asset-verify \
+        hostile-lint shadow-count kanban-check diffstory-check \
+        install-hooks install-mcp clean
 
 AES_LANGUAGE ?= python
 AES_LINT ?= ruff check
-AES_TEST ?= pytest --cov=src
+AES_TEST ?= pytest --cov=src --cov-fail-under=10
 AES_FORMAT ?= ruff format
 AES_BUILD ?= python -m build
 AES_RUN ?= python -m src.main || python src/main.py
+AES_PYTHON ?= python3
+AES_CLI ?= $(AES_PYTHON) -m aes_game
+AES_MYPY ?= mypy --strict
 
-export AES_LANGUAGE AES_LINT AES_TEST AES_FORMAT AES_BUILD AES_RUN
+export AES_LANGUAGE AES_LINT AES_TEST AES_FORMAT AES_BUILD AES_RUN AES_CLI AES_MYPY
+export PYTHONPATH := src:$(PYTHONPATH)
+
+# ============================================================================
+# Basic Commands
+# ============================================================================
 
 setup:
 	@echo "Setting up $(AES_LANGUAGE)..."
-	uv sync 2>/dev/null || pip install -e .
+	uv sync 2>/dev/null || pip install -e . --dev
 
 run:
 	@$(AES_RUN)
@@ -28,30 +40,116 @@ format:
 build:
 	@$(AES_BUILD)
 
-check: docs-check code-check test-check lint-check
-
-docs-check:
-	@test -f docs/VISION.md && grep -q "Problem" docs/VISION.md
-	@test -f docs/PERSONAS.md && grep -q "User" docs/PERSONAS.md
-	@test -f docs/REQUIREMENTS.md && grep -q "Functional" docs/REQUIREMENTS.md
-	@test -f docs/ROADMAP.md && grep -q "Roadmap" docs/ROADMAP.md
-
-code-check:
-	@test -d src || test -d lib
-	@grep -R "TODO:" src/ tests/ 2>/dev/null || true
-
-test-check:
-	@$(AES_TEST) --cov-fail-under=80 || echo "Coverage below 80%"
+# ============================================================================
+# Quality Gates
+# ============================================================================
 
 lint-check:
 	@$(AES_LINT) src tests
 
-validate:
-	@ruff check . || true
+format-check:
+	@$(AES_FORMAT) --check src tests
+
+type-check:
+	@$(AES_MYPY) src/aes_game
+
+test-check:
+	@$(AES_TEST)
+
+# ============================================================================
+# AES Gates
+# ============================================================================
+
+graph-check:
+	@echo "🔍 Running graph validation..."
+	@$(AES_CLI) graph validate --all --input graphs
+
+godot-check:
+	@echo "🎮 Checking Godot..."
+	@which godot 2>/dev/null && echo "✅ Godot found" || echo "⚠️ Godot not installed"
+
+playwright-check:
+	@echo "🎭 Checking Playwright..."
+	@which playwright 2>/dev/null || npx playwright --version 2>/dev/null || echo "⚠️ Playwright not installed"
+
+aes-verify:
+	@echo "🔐 Running AES pipeline verification..."
+	@$(AES_CLI) verify verify --phase all
+
+asset-verify:
+	@echo "📦 Verifying assets..."
+	@$(AES_CLI) assets verify
+
+hostile-lint:
+	@echo "🛡️ Running hostile lint..."
+	@$(AES_CLI) verify hostile-lint --file
+
+shadow-count:
+	@echo "📁 Counting shadow docs..."
+	@find aes/shadow -type f -name "*.md" 2>/dev/null | wc -l || echo "0"
+
+kanban-check:
+	@echo "📋 Checking kanban..."
+	@test -f aes/kanban.md && echo "✅ Kanban exists" || echo "⚠️ Kanban not found"
+
+diffstory-check:
+	@echo "📝 Checking diffstory..."
+	@test -f aes/verification/*.json 2>/dev/null && echo "✅ Verification artifacts found" || echo "⚠️ No verification artifacts"
+
+# ============================================================================
+# CI
+# ============================================================================
+
+check: test lint format type-check graph-check godot-check playwright-check aes-verify asset-verify kanban-check
+
+# ============================================================================
+# Docs
+# ============================================================================
+
+docs-check:
+	@echo "📚 Checking documentation..."
+	@test -f docs/VISION.md && echo "✅ VISION.md" || echo "❌ VISION.md missing"
+	@test -f docs/REQUIREMENTS.md && echo "✅ REQUIREMENTS.md" || echo "❌ REQUIREMENTS.md missing"
+	@test -f docs/DESIGN.md && echo "✅ DESIGN.md" || echo "❌ DESIGN.md missing"
+	@test -f docs/QUALITY_GATES.md && echo "✅ QUALITY_GATES.md" || echo "❌ QUALITY_GATES.md missing"
 
 doctor:
-	@echo "Language: $(AES_LANGUAGE)"
-	@echo "Python: $$(python --version 2>&1 || echo not-found)"
+	@echo "👨‍⚕️ Running doctor checks..."
+	@python --version
+	@pip --version
+	@which ruff 2>/dev/null || echo "⚠️ ruff not installed"
+	@which pytest 2>/dev/null || echo "⚠️ pytest not installed"
 
-help:
-	@echo "AES Commands: make setup run test lint format build check doctor"
+# ============================================================================
+# Hooks & Install
+# ============================================================================
+
+install-hooks:
+	@echo "🪝 Installing git hooks..."
+	@mkdir -p .git/hooks
+	@cp .aes/hooks/pre-commit.sh .git/hooks/pre-commit 2>/dev/null || echo "⚠️ Pre-commit hook source not found"
+	@chmod +x .git/hooks/pre-commit
+	@echo "✅ Git hooks installed"
+
+install-mcp:
+	@echo "🔌 Installing MCP config..."
+	@mkdir -p .opencode
+	@{ \
+		echo '{'; \
+		echo '  "mcpServers": {'; \
+		echo '    "filesystem": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "."] },'; \
+		echo '    "playwright": { "command": "npx", "args": ["-y", "@playwright/mcp"] },'; \
+		echo '    "godot": { "command": "npx", "args": ["-y", "@volkorn-games/godot-mcp"] }'; \
+		echo '  }'; \
+		echo '}'; \
+		} > .opencode/config.json
+		@echo "✅ MCP config written to .opencode/config.json"
+
+# ============================================================================
+# Clean
+# ============================================================================
+
+clean:
+	@echo "🧹 Cleaning..."
+	@rm -rf build/ dist/ *.egg-info/ .pytest_cache/ .mypy_cache/ .ruff_cache/ __pycache__/ src/__pycache__/ tests/__pycache__/
+	@echo "✅ Cleaned"

@@ -14,8 +14,10 @@ Complete these before declaring a task done:
 - [ ] **Format correct** — `make format` reports no changes
 - [ ] **No console.log/debug** — grep for `console\.(log|debug|warn)` in src
 - [ ] **No TODO comments** — grep for `TODO:` in src (docs allowed)
-- [ ] **Docs updated** — VISION/REQUIREMENTS reflect change if behavior changed
+- [ ] **Docs updated** — VISION/REQUIREMENTS/ROADMAP/DESIGN reflect change if behavior changed
 - [ ] **No secrets** — no API keys, tokens, passwords in code
+- [ ] **Type hints** — mypy strict passes on changed files
+- [ ] **Graph validation** — `aes-game graph validate --all` passes (if graph code changed)
 
 ---
 
@@ -26,39 +28,32 @@ Complete before major releases or merges to main:
 ### Core (All Projects)
 
 - [ ] `make check` passes (all quality gates)
-- [ ] Self-test suite passes: `bash tests/aes-self-test.sh`
 - [ ] No blocking warnings in CI
 - [ ] Git history is clean (no WIP commits)
 - [ ] README reflects current state
+- [ ] CHANGELOG updated
 
-### Frontend Projects
+### CLI Tool Specific
 
-- [ ] **i18n complete** — all user-facing strings have translations
-- [ ] **Icons mapped** — no inline emoji; Lucide/Heroicons used
-- [ ] **No console errors** — browser console clean on all pages
-- [ ] **Responsive** — works on mobile viewports
-- [ ] **Accessible** — alt text, aria labels, keyboard nav
-- [ ] **Loading states** — spinners/skeletons on async operations
-- [ ] **Error boundaries** — React/Vue error boundaries defined
-- [ ] **Dark mode** — if supported, toggles correctly
+- [ ] **All commands work** — `aes-game --help`, `aes-game init`, `aes-game brainstorm`, `aes-game assets`, `aes-game graph`, `aes-game test`, `aes-game build`, `aes-game verify` all exit cleanly
+- [ ] **Generated game passes** — `aes-game init "Test" --genre platformer` → `godot --check-only` passes
+- [ ] **Brainstorming produces graphs** — 6 graphs generated and validated
+- [ ] **Asset pipeline works** — discover → download → verify cycle completes
+- [ ] **Testing passes** — Playwright web + Godot headless both pass
+- [ ] **AES verify passes** — all 5 phases complete without BLOCKER
+- [ ] **MCP config valid** — `.opencode/config.json` has required servers
+- [ ] **License compliance** — no non-permissive assets in generated games
 
-### Backend Projects
+### Generated Game Quality (for example games)
 
-- [ ] **Health endpoint** — `/health` or `/status` returns 200
-- [ ] **Auth tested** — auth flows work end-to-end
-- [ ] **Error handling** — all routes have error handlers
-- [ ] **Logging** — errors logged with context, not just stack traces
-- [ ] **Input validation** — all inputs sanitized/validated
-- [ ] **Rate limiting** — if applicable, headers present
-- [ ] **CORS** — configured for known origins only
-
-### Infrastructure Projects
-
-- [ ] **Docker builds** — `docker build .` succeeds
-- [ ] **Compose valid** — `docker-compose config` passes
-- [ ] **Secrets safe** — no secrets in Dockerfile or compose files
-- [ ] **Ports documented** — clear which ports are exposed
-- [ ] **Health checks** — containers have HEALTHCHECK defined
+- [ ] **Godot project valid** — `godot --check-only` passes
+- [ ] **GDScript lint** — `gdscript-lint` passes (if available)
+- [ ] **Unit tests** — GUT tests pass in headless mode
+- [ ] **UX manifests** — FC-1..FC-9 all pass
+- [ ] **Accessibility** — WCAG AA baseline (contrast, keyboard, labels)
+- [ ] **Performance** — 60 FPS baseline, <3s load on 3G
+- [ ] **Asset licenses** — manifest complete, attributions correct
+- [ ] **AES structure** — kanban, sprints, tickets, shadow docs present
 
 ---
 
@@ -73,18 +68,21 @@ Edit the status below per item:
 |------|--------|--------|
 | Tests pass | BLOCKER | Untested code is broken code |
 | Lint passes | BLOCKER | Lint errors indicate bad patterns |
-| Format correct | WARNING | Can be auto-fixed |
+| Format correct | BLOCKER | Auto-fixable, no excuse |
 | No console.log | WARNING | Easy to miss, check before release |
 | No TODO | WARNING | TODOs are tech debt, track separately |
-| i18n complete | **CONFIGURE** | Ask user for frontend projects |
-| Icons mapped | **CONFIGURE** | Ask user for frontend projects |
-| Health endpoint | **CONFIGURE** | Ask user for backend projects |
-| Auth tested | **CONFIGURE** | Ask user for backend projects |
-
-**CONFIGURE items:** The LLM will ask the user at task start:
-"This project type requires configuring some checklist items as blockers:
-- [item] — should this be BLOCKER or WARNING?
-- ..."
+| Docs updated | BLOCKER | Outdated docs cause errors |
+| No secrets | BLOCKER | Security critical |
+| Type hints | BLOCKER | mypy strict catches real bugs |
+| Graph validation | BLOCKER | Invalid graphs = broken generation |
+| All commands work | BLOCKER | CLI is the product |
+| Generated game passes | BLOCKER | Core value proposition |
+| Brainstorming produces graphs | BLOCKER | Graphs are source of truth |
+| Asset pipeline works | BLOCKER | Key differentiator |
+| Testing passes | BLOCKER | Quality gate |
+| AES verify passes | BLOCKER | Process integrity |
+| MCP config valid | WARNING | Optional but recommended |
+| License compliance | BLOCKER | Legal/ethical requirement |
 
 ---
 
