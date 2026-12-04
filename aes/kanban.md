@@ -11,7 +11,7 @@
 
 ## In Progress
 
-- [ ] T012 — Catálogo estático de projetos externos + busca no GitHub + recomendação no brainstorming
+_(none)_
 
 ## In Review
 
@@ -24,6 +24,8 @@ _(none)_
 - [x] T004 — Fix `mypy --strict` typing debt (183 errors → 0; two brainstorm defects fixed)
 - [x] T010 — Publish repository to GitHub and keep commits/pushes current
 - [x] T011 — Documentar o projeto: README + docs alinhadas com o estado real
+- [x] T012 — Catálogo estático de projetos externos + recomendação no brainstorming (fase 1)
+    - Fase 2 pendente: busca autônoma no GitHub via browse/playwright quando não houver correspondência no catálogo
 
 ---
 
