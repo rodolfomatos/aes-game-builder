@@ -1,54 +1,72 @@
-# AES Game Builder - Current Status Summary
+# AES Game Builder - Estado atual (honesto)
 
-## ✅ COMPLETED FEATURES
+Este resumo reflete o que está **realmente implementado** no código, e não o
+estado aspiracional. Itens marcados como concluídos em documentos anteriores
+que ainda são placeholders foram corrigidos aqui.
 
-### Core Infrastructure
-- [x] Complete project scaffolding with full AES structure
-- [x] All 7 CLI subcommands implemented (`init`, `brainstorm`, `assets`, `graph`, `test`, `build`, `verify`)
-- [x] Template directory structure created (`src/aes_game/templates/`)
-- [x] Jinja2 template engine implemented in `build.py`
-- [x] Mermaid graph system with 6 graph types defined in `graph/types.py`
-- [x] Graph validation system with 6 validators (cycles, reachability, licenses, FC-1..FC-9) in `graph/validators.py`
-- [x] MCP integration with `.opencode/config.json` created
+## ✅ Concluído (funciona no código)
 
-### Brainstorming System
-- [x] Multi-persona brainstorming with 8 personas implemented
-- [x] Real LLM integration with structured output (PersonaInsight)
-- [x] Cross-persona synthesis with conflict detection and hostile analysis
-- [x] Mermaid graph generation from brainstorming output
-- [x] End-to-end `aes-game brainstorm` CLI working
+### Infraestrutura AES deste repositório
+- Estrutura AES completa: `aes/kanban.md`, `aes/tickets/`, `aes/sprints/`, `aes/handoffs/`, `aes/shadow/`, `aes/metrics/`, `aes/verification/`
+- Hooks de pré-commit AES (`.aes/hooks/`)
+- Tickets AES: T001, T002, T004, T010, T011
 
-### Asset Pipeline
-- [x] itch.io scraper with Playwright integration
-- [x] SQLite asset catalog with license validation
-- [x] License validation system with allowed/blocked lists
-- [x] Asset discovery, download, and verification commands
+### Qualidade de código
+- `make lint` — ruff check: passa
+- `make format-check` — ruff format --check: passa (31 ficheiros)
+- `make type-check` — mypy --strict: 0 erros em 23 ficheiros
+- `make test` — pytest: 18 testes passando, cobertura ~53%
+- `make graph-check` — `aes-game graph validate --all`: 6/6 PASS
+- `make check` — todos os gates acima: exit 0
+- CI no GitHub: verde (run 47355865817)
 
-### Testing System
-- [x] Playwright test runner with 5 test categories
-- [x] UX manifest validation (FC-1..FC-9) framework
-- [x] Test suites for smoke, mechanic, progression, accessibility, performance
+### CLI `aes-game` (7 comandos registados)
+| Comando | Estado |
+|---------|--------|
+| `init` | Esqueleto (command existe; geração real pendente) |
+| `brainstorm` | ✅ Placeholder funcional (8 personas, síntese, conflitos, 6 graphs) |
+| `assets` | Placeholder ("not yet implemented") |
+| `graph` | ✅ `validate --all` funcional; `generate`/`render` placeholders |
+| `test` | Placeholder ("not yet implemented") |
+| `build` | Placeholder ("not yet implemented") |
+| `verify` | Placeholder ("not yet implemented") |
 
-### AES Pipeline
-- [x] 5-phase orchestration in `aes/pipeline.py`
-- [x] Full verification system with all quality gates
+### Módulos implementados em `src/aes_game/`
+- `commands/` — 7 comandos Typer
+- `personas/registry.py` — 8 personas com prompt templates
+- `personas/synthesizer.py` — síntese, conflitos, análise hostil, merge de graphs
+- `graph/validators.py` — validação de grafos Mermaid
+- `graph/types.py` — schemas Pydantic
+- `scraping/itch.py` — esqueleto do scraper (não conectado à itch.io real)
+- `scraping/catalog.py` — catálogo SQLite de ativos
+- `scraping/license.py` — validação de licenças (CC0, CC-BY, MIT, OGA-BY, GPL, UNKNOWN)
+- `testing/playwright_runner.py` — esqueleto do runner (não executa testes reais)
+- `aes/pipeline.py` — orquestração das 5 fases (estrutura; execução pendente)
 
-## ⚠️ IN PROGRESS / NEEDS WORK
+## ❌ Não implementado (placeholders no código)
 
-### Critical Gaps
-- [ ] Full test coverage (>80%) - currently at ~10%
-- [ ] Complete `make check` functionality 
-- [ ] All commands have comprehensive help and usage documentation
-- [ ] Final integration testing
+- Integração com LLM real nas personas
+- Scraping real da itch.io (respeitando robots.txt e rate limits)
+- Renderização de templates Godot (`aes-game build`)
+- Testes Playwright / Godot headless reais (`aes-game test`)
+- Pipeline AES completo de 5 fases (`aes-game verify`)
+- Geração de projeto Godot a partir de grafos (`aes-game init` + `build`)
+- Módulos `perspectives/`, `godot_headless.py`, `ux_checks.py`, `shadow.py`, `hostile.py`, `kanban.py`
 
-### Remaining Tasks
-- [ ] Add more comprehensive tests for all commands
-- [ ] Fix linting issues
-- [ ] Ensure `make check` passes consistently
-- [ ] Add more test cases for edge scenarios
+## Documentação revisada (T011)
 
-## 🚀 NEXT STEPS
-1. Create comprehensive test suite for all CLI commands
-2. Fix linting issues to pass `make lint`
-3. Ensure all quality gates pass
-4. Prepare for final integration testing
+- `README.md` — criado, estado honesto do projeto
+- `docs/VISION.md` — reescrito (removeu texto de exemplo do brainstorm)
+- `docs/REQUIREMENTS.md` — reescrito (marca feito vs. planeado)
+- `docs/PERSONAS.md` — marcado como amostra/placeholder
+- `docs/DESIGN.md` — reescrito (removeu referências a módulos inexistentes)
+- `docs/ROADMAP.md` — Status real por tarefa (feito vs. pendente)
+- `docs/QUALITY_GATES.md` — mantém os gates; reflete que vários comandos ainda são placeholder
+- `docs/HOSTILE_INSIGHTS.md` — entradas reais de análise hostil (T001, T004)
+
+## Qualidade atual
+
+- Cobertura de testes: ~53% (meta v1.0: 80%)
+- Nenhuma chave de API, token ou segredo commitado
+- Nenhum `# type: ignore` no código-fonte
+- Build caches ignorados pelo `.gitignore`

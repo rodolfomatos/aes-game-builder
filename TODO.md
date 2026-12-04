@@ -1,55 +1,63 @@
-# AES Game Builder - Implementation TODO
+# AES Game Builder - Implementation TODO (estado real)
 
-## Phase 1: Core Infrastructure & Templates
-- [x] Create template directory structure (`src/aes_game/templates/`)
-- [x] Create Godot project templates (Jinja2) - init.py creates structure
-- [x] Create AES structure templates - init.py creates structure
-- [x] Create Mermaid graph templates - types.py defines schemas
-- [x] Implement `aes/pipeline.py` - AES phase orchestration - COMPLETE
-- [x] Implement `aes/kanban.py` - Kanban/ticket management - COMPLETE
-- [x] Implement `aes/shadow.py` - Shadow document read/write - COMPLETE
-- [x] Implement `aes/hostile.py` - Hostile analysis templates - COMPLETE
+Este é o estado verdadeiro do trabalho. Itens que afirmavam estar concluídos
+em versões anteriores mas que são placeholders no código foram corrigidos para
+"pendente" ou "parcial".
 
-## Phase 2: Brainstorming Implementation
-- [x] Implement LLM integration for persona invocation - COMPLETE (structured output)
-- [x] Implement `brainstorm.py` with real persona calls - COMPLETE
-- [x] Connect synthesizer to produce unified graphs and docs - COMPLETE
-- [x] Verify `aes-game brainstorm` CLI end-to-end - COMPLETE
+## Fase 1: Infraestrutura e Qualidade (concluída)
 
-## Phase 3: Graph System
-- [x] Implement `graph generate` from brainstorming output - COMPLETE
-- [x] Implement `graph validate` using validators - COMPLETE
-- [x] Implement `graph render` with mermaid-cli - PLACEHOLDER
-- [x] Implement `graph list-types` - COMPLETE
+- [x] Estrutura do repositório (src/, tests/, Makefile, pyproject.toml)
+- [x] Estrutura AES (kanban, tickets, shadow, métricas, hooks)
+- [x] Qualidade de código: lint, format, mypy strict, testes, graph-check
+- [x] `make check` verde
+- [x] Repositório Git publicado (origin/master) + CI verde
 
-## Phase 4: Asset Pipeline
-- [x] Complete `itch.py` scraper - COMPLETE
-- [x] Complete `catalog.py` SQLite catalog - COMPLETE
-- [x] Complete `license.py` validation - COMPLETE
-- [x] Implement `assets discover/download/verify` commands - COMPLETE
-- [ ] Add actual Playwright integration for real scraping
+## Fase 2: CLI e Brainstorming (parcial)
 
-## Phase 5: Template Rendering & Build
-- [x] Implement Jinja2 template engine in `build.py` - PLACEHOLDER
-- [x] Connect graphs + assets → Godot project generation - PLACEHOLDER
-- [ ] Implement export presets and validation - TODO
+- [x] 7 comandos Typer registados (`init`, `brainstorm`, `assets`, `graph`, `test`, `build`, `verify`)
+- [x] `brainstorm` funciona com output placeholder (8 personas, síntese, conflitos, 6 graphs)
+- [x] `graph validate --all` funciona (6 tipos de grafo)
+- [x] `graph list-types` funciona
+- [ ] `graph generate` — renderização real de grafos a partir do brainstorming
+- [ ] `graph render` — renderização com mermaid-cli
 
-## Phase 6: Testing
-- [x] Complete `playwright_runner.py` - COMPLETE
-- [x] Implement `ux_checks.py` for FC-1..FC-9 validation - PLACEHOLDER in test.py
-- [ ] Connect `test.py` commands to runners - PLACEHOLDER
+## Fase 3: Asset Pipeline (pendente)
 
-## Phase 7: AES Verification
-- [x] Implement phase gate logic in `verify.py` - COMPLETE
-- [x] Connect to quality gates from docs/QUALITY_GATES.md - COMPLETE
+- [ ] `scraping/itch.py` — conexão real com itch.io (respeitando robots.txt e rate limits)
+- [ ] `scraping/catalog.py` — já existe (esqueleto funcional)
+- [ ] `scraping/license.py` — já existe (validação de licenças)
+- [ ] `assets discover/download/verify` — comandos reais (atualmente placeholders)
+- [ ] Asset manifest (assets/manifest.yaml)
 
-## Phase 8: MCP Integration
-- [x] Create `.opencode/config.json` with Filesystem, Playwright, Godot MCP servers - COMPLETE (install-mcp target)
+## Fase 4: Build / Geração de Projeto Godot (pendente)
 
-## Phase 9: Integration Tests & CI
-- [x] Add integration tests for all commands - PARTIAL (brainstorm + main)
-- [x] Fix Makefile heredoc syntax errors - COMPLETE
-- [ ] Ensure `make check` passes on clean repo - TODO (coverage < 80%)
-- [x] Fix pyproject.toml mermaid-cli PyPI issue - COMPLETE (removed invalid dep)
-- [x] Fix Makefile heredoc tab indentation - COMPLETE
-- [x] Install package into venv and verify all CLI subcommands work - COMPLETE
+- [ ] Template engine Jinja2 conectado a grafos + ativos
+- [ ] `build` — render templates → projeto Godot completo
+- [ ] `render_templates`, `list_targets` — comandos reais
+- [ ] Export presets e validação
+
+## Fase 5: Testes (pendente)
+
+- [ ] `test ui` — Playwright para exportações HTML5
+- [ ] `test ux` — validação FC-1..FC-9
+- [ ] `test list_categories` — categorias de teste
+- [ ] Testes Godot headless (GUT)
+
+## Fase 6: Verificação AES (pendente)
+
+- [ ] `verify` — pipeline de 5 fases com gates
+- [ ] `phase` — execução de fase individual
+- [ ] `hostile_lint` — lint de análise hostil
+- [ ] Diffstory na fase Build
+- [ ] Shadow docs na fase Learn (para jogos gerados)
+
+## Fase 8: MCP (parcial)
+
+- [x] `.opencode/config.json` (filesystem, playwright, godot)
+- [ ] Integração real com servidores MCP
+
+## Fase 9: Integração e CI
+
+- [x] CI no GitHub Actions (verde)
+- [ ] `make check` passa num repositório limpo (já passa; manter)
+- [ ] Testes de integração para todos os comandos (atualmente só brainstorm + main + graph validate)

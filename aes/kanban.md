@@ -23,6 +23,7 @@ _(none)_
 - [x] T002 — Align domain quality gates with CLI (`graph validate --all`, MCP config gate)
 - [x] T004 — Fix `mypy --strict` typing debt (183 errors → 0; two brainstorm defects fixed)
 - [x] T010 — Publish repository to GitHub and keep commits/pushes current
+- [x] T011 — Documentar o projeto: README + docs alinhadas com o estado real
 
 ---
 
@@ -33,3 +34,4 @@ _(none)_
 | 2026-12-04 | T001 | Running `ruff --unsafe-fixes` without a ticket broke `src/main.py` behavior; AES discipline would have caught this via diffstory+test evidence before moving on. |
 | 2026-12-04 | T002 | A gate that swallows failures (`|| true`) hides implementation bugs. First version of the new validator compared lowercase severities and passed everything; fixing the test to require non-zero exit exposed it. |
 | 2026-12-04 | T004 | Type errors pointed at behavior: the brainstorm prompt dropped CLI defaults via a `dir()` hack, and the CLI reported graphs that were never written. Make success messages derive from the data (`len(merged_graphs)`), not from a hardcoded expectation. |
+| 2026-12-04 | T011 | Documentação não refletia o código: `SUMMARY.md`/`TODO.md` afirmavam funcionalidades como concluídas que são placeholders; `DESIGN.md` citava módulos inexistentes; não existia `README.md`. Reescrever docs com o estado real e criar `README.md` honesto evita que agentes ou contribuidores futuros baseiem trabalho em afirmações falsas. |

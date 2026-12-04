@@ -1,126 +1,112 @@
 # Design
 
-## Architecture Overview
+## Estado real vs. planeado
 
-```
-aes-game-builder (CLI Tool)
-├── Commands (Typer CLI)
-│   ├── init.py           → Project scaffolding
-│   ├── brainstorm.py     → Multi-persona AI brainstorming
-│   ├── assets.py         → Asset discovery/download/verify
-│   ├── graph.py          → Mermaid graph generation/validation
-│   ├── test.py           → Playwright + Godot headless testing
-│   ├── build.py          → Template rendering + Godot export
-│   └── verify.py         → AES pipeline phase gates
-├── Core Modules
-│   ├── personas/
-│   │   ├── registry.py       → Persona definitions + prompts
-│   │   ├── synthesizer.py    → Cross-persona conflict resolution
-│   │   └── perspectives/     → 8 persona implementations
-│   ├── graph/
-│   │   ├── mermaid.py        → Mermaid generation/rendering
-│   │   ├── validators.py     → Graph validation rules (BLOCKER)
-│   │   └── types.py          → Graph schemas (Pydantic models)
-│   ├── scraping/
-│   │   ├── itch.py           → Playwright itch.io scraper
-│   │   ├── catalog.py        → SQLite asset catalog
-│   │   └── license.py        → License validation
-│   ├── testing/
-│   │   ├── playwright_runner.py  → Web export testing
-│   │   ├── godot_headless.py     → Godot headless testing
-│   │   └── ux_checks.py          → FC-1..FC-9 validation
-│   ├── aes/
-│   │   ├── pipeline.py       → Phase orchestration
-│   │   ├── kanban.py         → Kanban/ticket/sprint management
-│   │   ├── shadow.py         → Shadow doc read/write
-│   │   └── hostile.py        → Hostile analysis templates
-│   └── templates/
-│       ├── godot/            → Godot project templates (Jinja2)
-│       ├── aes/              → AES structure templates
-│       └── graphs/           → Mermaid graph templates
-```
+Este documento descreve a arquitetura pretendida do **AES Game Builder**.
+Partes já existem no código (`src/aes_game`); outras estão planeadas para a v1.0 e
+estão marcadas como **[planeado]**. Não considere nada como entregue apenas porque
+aparece aqui — o estado verdadeiro está no código e no `README.md`.
 
-## Data Flow
+---
+
+## Arquitetura (camadas)
+
+### Comandos (Typer CLI)
+
+Todos os 7 comandos estão registados em `src/aes_game/__main__.py`:
+`init`, `brainstorm`, `assets`, `graph`, `test`, `build`, `verify`.
+
+| Comando | Estado | Implementa |
+|---------|--------|------------|
+| `init` | ⚠️ Esqueleto | Estrutura do projeto Godot + AES (geração real pendente) |
+| `brainstorm` | ✅ Placeholder funcional | 8 personas, síntese, conflitos, hostil, 6 graphs |
+| `assets` | ⚠️ Placeholder | Descobrir/baixar/verificar ativos da itch.io |
+| `graph` | ✅ `validate` funcional | Gerar e validar grafos Mermaid (6 tipos) |
+| `test` | ⚠️ Placeholder | Playwright + Godot headless, FC-1..FC-9 |
+| `build` | ⚠️ Placeholder | Render templates → projeto Godot |
+| `verify` | ⚠️ Placeholder | Pipeline AES de 5 fases |
+
+### Core modules (estado real em `src/aes_game/`)
+
+| Módulo | Existe? | O que faz atualmente |
+|--------|---------|----------------------|
+| `commands/` | ✅ | 7 comandos Typer; `brainstorm` e `graph.validate` funcionam |
+| `personas/registry.py` | ✅ | 8 definições de persona com prompt templates |
+| `personas/synthesizer.py` | ✅ | Síntese, deteção de conflitos, análise hostil, merge de graphs |
+| `personas/perspectives/` | ❌ [planeado] | Não existe |
+| `graph/validators.py` | ✅ | Validação de grafos Mermaid (ciclos, reachabilidade, etc.) |
+| `graph/types.py` | ✅ | Schemas Pydantic dos grafos |
+| `graph/mermaid.py` | ❌ [planeado] | Não existe |
+| `scraping/itch.py` | ✅ | Esqueleto do scraper (não conectado à itch.io real) |
+| `scraping/catalog.py` | ✅ | Catálogo SQLite de ativos |
+| `scraping/license.py` | ✅ | Validação de licenças (CC0, CC-BY, MIT, OGA-BY, GPL, UNKNOWN) |
+| `testing/playwright_runner.py` | ✅ | Esqueleto do runner Playwright (não executa testes reais) |
+| `testing/godot_headless.py` | ❌ [planeado] | Não existe |
+| `testing/ux_checks.py` | ❌ [planeado] | Não existe |
+| `aes/pipeline.py` | ✅ | Orquestração das 5 fases (estrutura; execução real pendente) |
+| `aes/kanban.py` | ❌ [planeado] | Não existe (kanban é um ficheiro markdown gerido à mão) |
+| `aes/shadow.py` | ❌ [planeado] | Não existe (shadow docs são ficheiros markdown escritos à mão) |
+| `aes/hostile.py` | ❌ [planeado] | Não existe |
+
+> Módulos marcados `[planeado]` aparecem no `docs/DESIGN.md` original como se existissem,
+> mas não existem no código. São alvo da v1.0.
+
+---
+
+## Fluxo de dados (pretendido)
 
 ```
 User Concept (genre, theme, age, mechanic)
         │
         ▼
 ┌───────────────────┐
-│  aes-game init    │  ← Creates empty Godot + AES structure
+│  aes-game init    │  ← Cria estrutura Godot + AES [planeado]
 └─────────┬─────────┘
           │
           ▼
 ┌───────────────────┐
-│  aes-game         │  ← 8 personas analyze concept
-│  brainstorm       │
+│  aes-game         │  ← 8 personas analisam o conceito
+│  brainstorm       │  ✅ funcional (output placeholder)
 └─────────┬─────────┘
           │
           ▼
 ┌───────────────────┐
-│  6 Mermaid Graphs │  ← Source of truth (validated)
+│  6 Mermaid Graphs │  ← Fonte de verdade (validados)
 │  (mechanic,       │
 │   progression,    │
 │   asset,          │
 │   narrative,      │
 │   economy,        │
-│   ux)             │
+│   ux)             │  ✅ graph.validate funciona
 └─────────┬─────────┘
           │
           ▼
 ┌───────────────────┐
-│  aes-game assets  │  ← itch.io scraping → catalog → manifest
+│  aes-game assets  │  ← itch.io → catálogo → manifest [planeado]
 │  discover/download│
 └─────────┬─────────┘
           │
           ▼
 ┌───────────────────┐
-│  aes-game build   │  ← Graphs + Assets → Templates → Godot Project
+│  aes-game build   │  ← Graphs + Assets → Templates → Godot [planeado]
 │  (template render)│
 └─────────┬─────────┘
           │
           ▼
 ┌───────────────────┐
-│  aes-game test    │  ← Playwright (web) + Godot headless
+│  aes-game test    │  ← Playwright + Godot headless [planeado]
 │  ui / ux          │
 └─────────┬─────────┘
           │
           ▼
 ┌───────────────────┐
-│  aes-game verify  │  ← AES Phase gates (Plan→Build→Verify→Review→Learn)
+│  aes-game verify  │  ← Gates AES (Plan→Build→Verify→Review→Learn) [planeado]
 └───────────────────┘
 ```
 
-## CLI Design (Typer)
+---
 
-```python
-# Command structure
-app = typer.Typer(name="aes-game", help="AES Game Builder - Generate Godot games with engineering rigor")
-
-# Commands
-@app.command()
-def init(name: str, genre: str, target: str = "godot", aes_full: bool = True): ...
-
-@app.command()
-def brainstorm(personas: List[str] = None, interactive: bool = False): ...
-
-@app.command()
-def assets(action: str = typer.Argument(...), tags: List[str] = None, manifest: Path = None): ...
-
-@app.command()
-def graph(action: str = typer.Argument(...), types: List[str] = None): ...
-
-@app.command()
-def test(mode: str = "web", category: str = "all"): ...
-
-@app.command()
-def build(targets: List[str] = ["web"]): ...
-
-@app.command()
-def verify(phase: str = "all"): ...
-```
-
-## Generated Game Project Structure
+## Estrutura de um projeto de jogo gerado (planeado)
 
 ```
 generated-game/
@@ -132,16 +118,8 @@ generated-game/
 │   └── pause_menu.tscn
 ├── scripts/
 │   ├── autoloads/
-│   │   ├── game_manager.gd
-│   │   ├── resource_manager.gd
-│   │   └── progression.gd
 │   ├── components/
-│   │   ├── player_controller.gd
-│   │   ├── enemy.gd
-│   │   └── collectible.gd
 │   └── systems/
-│       ├── economy.gd
-│       └── dialogue.gd
 ├── assets/
 │   ├── sprites/
 │   ├── audio/
@@ -174,7 +152,15 @@ generated-game/
 └── export_presets.cfg
 ```
 
-## Mermaid Graph Schemas
+> Esta é a estrutura de **saída** pretendida (`aes-game init` + `build`), não a
+> estrutura deste repositório (que é a ferramenta, não um jogo gerado).
+
+---
+
+## Schemas de grafos Mermaid
+
+Os 6 tipos de grafo são definidos em `src/aes_game/graph/types.py` e validados por
+`src/aes_game/graph/validators.py`. Exemplos:
 
 ### Mechanic Dependency Graph
 ```mermaid
@@ -183,10 +169,8 @@ graph TD
     A --> C[Mechanic: Wall Slide]
     B --> D[Mechanic: Air Dash]
     C --> D
-    style A fill:#22c55e,color:#000
-    style D fill:#ef4444,color:#fff
 ```
-**Validation**: No cycles; all leaves implementable; root = core mechanic
+**Validação:** sem ciclos; todas as folhas implementáveis; raiz = core mechanic.
 
 ### Progression Flow Graph
 ```mermaid
@@ -199,17 +183,15 @@ graph LR
     B -->|win| E[Ending]
     B -->|lose| L2
 ```
-**Validation**: All nodes reachable from Start; no dead ends; cycles only on retry edges
+**Validação:** todos os nós alcançáveis a partir do Start; sem becos sem saída.
 
 ### Asset Pipeline Graph
 ```mermaid
 graph TD
     A[Asset: player_idle] -->|tag: character| B[Import: Texture2D]
     A -->|license: CC0| C[License: OK]
-    D[Asset: jump_sfx] -->|tag: sfx| E[Import: AudioStream]
-    D -->|license: CC-BY| F[License: Attribution Required]
 ```
-**Validation**: Every asset has license tag; license ∈ allowed set; format compatible
+**Validação:** cada ativo tem etiqueta de licença; licença ∈ conjunto permitido.
 
 ### Narrative Graph
 ```mermaid
@@ -220,7 +202,7 @@ graph TD
     N3 --> N5[Beat: First Trial]
     N4 --> N5
 ```
-**Validation**: No orphan nodes; all branches converge or end explicitly; conditions typed
+**Validação:** sem nós órfãos; todos os ramos convergem ou terminam explicitamente.
 
 ### System Economy Graph
 ```mermaid
@@ -230,28 +212,27 @@ graph LR
     P --> L[Sink: Upgrade Cost]
     K -->|feedback| P
 ```
-**Validation**: Conservation (sources = sinks + pools); no infinite loops without player action
+**Validação:** conservação (fontes = poços + piscinas); sem ciclos infinitos sem ação do jogador.
 
 ### UX Flow Graph
 ```mermaid
 graph TD
     M[Main Menu] -->|Start| T[Tutorial]
-    M -->|Settings| S[Settings]
     T -->|Complete| L[Level Select]
     L -->|Select| G[Gameplay]
     G -->|Pause| P[Pause Menu]
     P -->|Resume| G
     P -->|Quit| M
-    G -->|Complete| L
-    G -->|Game Over| O[Game Over]
-    O -->|Retry| G
-    O -->|Menu| M
 ```
-**Validation**: FC-1..FC-9 compliance; all routes declared; components imported; stories exist
+**Validação:** conformidade FC-1..FC-9; todas as rotas declaradas.
 
-## Template Engine (Jinja2)
+---
 
-### Godot Template Example
+## Engine de templates (Jinja2) — [planeado]
+
+A renderização de templates Godot a partir de grafos e ativos está prevista em
+`aes-game build`, mas ainda não está implementada. Exemplo de intenção:
+
 ```jinja2
 # scripts/components/{{ mechanic.name | lower }}.gd
 extends {{ mechanic.base_class }}
@@ -260,17 +241,14 @@ extends {{ mechanic.base_class }}
 {% for signal in mechanic.signals %}
 signal {{ signal.name }}({{ signal.params | join(", ") }})
 {% endfor %}
-
-func _ready():
-    {% for setup in mechanic.setup_steps %}
-    {{ setup }}
-    {% endfor %}
 ```
 
-## Color Palette (CLI Tool Output)
+---
 
-| Role | Dark | Light |
-|------|------|-------|
+## Convenções de output da CLI (Rich)
+
+| Função | Cor escura | Cor clara |
+|--------|------------|-----------|
 | Background | #0a0a0a | #ffffff |
 | Surface | #171717 | #f5f5f5 |
 | Border | #262626 | #e5e5e5 |
@@ -281,43 +259,12 @@ func _ready():
 | Warning | #f59e0b | #f59e0b |
 | Info | #3b82f6 | #3b82f6 |
 
-## Typography (CLI Output)
+- Fonte: `JetBrains Mono`, `Fira Code`, `SF Mono`, monospace (terminal)
+- Rich markup para cores/estilos
+- Ícones: ✅ ❌ ⚠️ ℹ️ 🔄 📊 🎮 🧠 🖼️ 🧪
 
-Font: `JetBrains Mono`, `Fira Code`, `SF Mono`, monospace (terminal)
-Rich markup for colors/styles
+### Regras (Do's / Don'ts)
 
-## Spacing (CLI Output)
+**Do:** usar Rich para todo o output do terminal; logging estruturado (JSONL para máquinas, pretty para humanos); type hints em toda parte (mypy strict); modelos Pydantic para config/dados; async para I/O (Playwright, HTTP, ficheiros); Jinja2 para geração de templates.
 
-- Section headers: blank line before, none after
-- List items: 2-space indent
-- Nested: +2 spaces per level
-- Progress bars: `rich.progress`
-
-## Icons (Rich / Terminal)
-
-- ✅ Success
-- ❌ Failure
-- ⚠️ Warning
-- ℹ️ Info
-- 🔄 In Progress
-- 📊 Graph
-- 🎮 Game
-- 🧠 Brainstorm
-- 🖼️ Asset
-- 🧪 Test
-- ✅ Verify
-
-## Do's
-- Use Rich for all terminal output (colors, tables, progress, panels)
-- Structured logging (JSONL for machine parsing, pretty for humans)
-- Type hints everywhere (mypy strict)
-- Pydantic models for all config/data
-- Async for I/O (Playwright, HTTP, file ops)
-- Jinja2 for all template generation
-
-## Don'ts
-- Use emoji in source code (only in CLI output via Rich)
-- Print directly — use structured logger
-- Hardcode paths — use config/env
-- Block on I/O — use async/await
-- Skip validation — every graph validated before use
+**Don't:** usar emoji no código-fonte (só no output da CLI via Rich); `print` direto — usar logger estruturado; caminhos hardcoded — usar config/env; bloquear em I/O — usar async/await; pular validação — cada grafo validado antes de usar.
