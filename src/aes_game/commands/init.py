@@ -28,7 +28,25 @@ def init(
         genre = typer.prompt("Genre", default=genre)
         target = typer.prompt("Target engine", default=target)
 
-    project_dir = output / name.lower().replace(" ", "-")
+    # Sanitize project name to prevent path traversal (e.g. "../evil").
+    # Only allow alphanumeric characters, hyphens, underscores and dots.
+    sanitized_name = _sanitize_project_name(name)
+    if sanitized_name is None:
+        console.print(
+            f"[red]❌ Invalid project name: {name!r}[/red]\n"
+            "Use only letters, digits, hyphens, underscores and dots. "
+            "No '..' or path separators allowed."
+        )
+        raise typer.Exit(code=1)
+
+    # Resolve output to an absolute path and ensure project_dir stays inside it.
+    output_dir = output.resolve()
+    project_dir = output_dir / sanitized_name
+    try:
+        project_dir.relative_to(output_dir)
+    except ValueError as exc:
+        console.print(f"[red]❌ Project directory {project_dir} is outside output {output_dir}[/red]")
+        raise typer.Exit(code=1) from exc
 
     console.print(
         Panel(
@@ -757,3 +775,22 @@ def _init_git(project_dir: Path) -> None:
         )
     except subprocess.CalledProcessError:
         pass  # Git not available or other error - non-fatal
+
+
+def _sanitize_project_name(name: str) -> str | None:
+    """Sanitize a project name to prevent path traversal.
+
+    Returns the sanitized name (lowercase, spaces replaced by hyphens) or
+    ``None`` if the name contains dangerous characters (``..``, path
+    separators, or anything outside alphanumeric / hyphen / underscore / dot).
+    """
+    import re
+
+    cleaned = name.strip().lower().replace(" ", "-")
+    if not cleaned:
+        return None
+    if ".." in cleaned or "/" in cleaned or "\\" in cleaned:
+        return None
+    if not re.fullmatch(r"[a-z0-9._-]+", cleaned):
+        return None
+    return cleaned

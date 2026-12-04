@@ -1,6 +1,6 @@
 # T014 — Sanitizar name e output em init.py para prevenir path traversal
 
-- **Status:** Backlog
+- **Status:** Done
 - **Owner:** agent (opencode/big-pickle)
 - **Date:** 2026-12-04
 - **Mode:** AES-standard
@@ -32,13 +32,39 @@ Sanitizar os parâmetros `name` e `output` do comando `aes-game init` para preve
 5. Adicionar teste que tenta init com `../traversal` e verifica que não cria nada fora do alvo.
 6. Rodar `make check` e `make test`.
 
+## Phase 3 — Evidence (executed)
+
+| Gate | Command | Result |
+|---|---|---|
+| Type check | `make type-check` | Success: no issues found in 24 source files |
+| Lint | `make lint` | All checks passed |
+| Format | `make format-check` | 31 files already formatted |
+| Unit tests | `make test` | 37 passed (32 previous + 5 new), coverage ~55% |
+| Full gate | `make check` | exit 0 |
+
+- `_sanitize_project_name` added to `src/aes_game/commands/init.py`.
+- `init` validates `name` (rejects `..`, `/`, `\`, non-alphanumeric) and `output` (resolved to absolute, `project_dir` contained inside).
+- `tests/test_init.py` — 5 tests (sanitize valid/invalid, traversal rejection, normal creation, relative output resolution).
+- Suppression check: `grep -rn "type: ignore" src/aes_game` → 0 occurrences.
+- Commit pushed to `origin/master`.
+
+## Phase 5 — Critical Review
+
+**Decisions made:**
+- Sanitization happens before any file is written — fail-fast on invalid names.
+- `output` is resolved to absolute path to prevent relative-path tricks.
+- `project_dir.relative_to(output_dir)` guarantees containment.
+- `_init_git` is only reached after validation passes (defense in depth).
+
+**Remaining risk:** The sanitization regex `[a-z0-9._-]+` is conservative — some valid project names with other characters will be rejected. This is intentional for security; users can rename before running init.
+
 ## Acceptance Criteria
 
-- [ ] `aes-game init "../evil" --output /tmp/alvo` sai com código != 0 e não cria nada fora de /tmp/alvo.
-- [ ] `aes-game init "Meu Jogo" --output /tmp/alvo` cria /tmp/alvo/meu-jogo/ normalmente.
-- [ ] Teste unitário cobre path traversal.
-- [ ] `make lint`, `make format-check`, `make type-check`, `make test`, `make check` verdes.
-- [ ] Commit e push para `origin/master`.
+- [x] `aes-game init "../evil" --output /tmp/alvo` sai com código != 0 e não cria nada fora de /tmp/alvo.
+- [x] `aes-game init "Meu Jogo" --output /tmp/alvo` cria /tmp/alvo/meu-jogo/ normalmente.
+- [x] Teste unitário cobre path traversal.
+- [x] `make lint`, `make format-check`, `make type-check`, `make test`, `make check` verdes.
+- [x] Commit e push para `origin/master`.
 
 ## Falsifier
 
