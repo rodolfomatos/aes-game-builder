@@ -5,7 +5,11 @@ from typing import Any, TypedDict
 
 from pydantic import BaseModel
 
-from aes_game.asset_sources import load_sources, suggest_for_concept
+from aes_game.asset_sources import (
+    load_sources,
+    search_github,
+    suggest_for_concept,
+)
 from aes_game.personas.registry import PersonaInsight, PersonaOutput
 
 
@@ -47,6 +51,7 @@ class SynthesisOutput(BaseModel):
     hostile_analyses: list[HostileAnalysis]
     merged_graphs: dict[str, str]  # graph_type -> mermaid content
     updated_docs: dict[str, str]  # doc_name -> content
+    external_project_suggestions: list[dict[str, Any]] = []
 
 
 class PersonaSynthesizer:
@@ -128,8 +133,12 @@ class PersonaSynthesizer:
             try:
                 catalogue = load_sources()
                 self.external_project_suggestions = suggest_for_concept(catalogue, concept)
+                # If the static catalogue has no match, search GitHub as a
+                # fallback (proposals only — nothing is installed).
+                if not self.external_project_suggestions:
+                    self.external_project_suggestions = search_github(concept)
             except Exception:
-                # Catalogue problems must not break synthesis.
+                # Catalogue or network problems must not break synthesis.
                 self.external_project_suggestions = []
 
         # 6. Generate updated docs
@@ -141,6 +150,7 @@ class PersonaSynthesizer:
             hostile_analyses=self.hostile_analyses,
             merged_graphs=merged_graphs,
             updated_docs=updated_docs,
+            external_project_suggestions=self.external_project_suggestions,
         )
 
     def _detect_conflicts(self, outputs: dict[str, PersonaOutput]) -> list[Conflict]:

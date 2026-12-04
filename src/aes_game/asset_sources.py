@@ -11,6 +11,9 @@ recommend existing projects instead of reinventing the wheel.  Entries are
 
 from __future__ import annotations
 
+import json
+import urllib.parse
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -121,4 +124,54 @@ def suggest_for_concept(sources: list[dict[str, Any]], concept_text: str) -> lis
             seen.add(entry_id)
             results.append(entry)
 
+    return results
+
+
+def search_github(query: str, limit: int = 5) -> list[dict[str, Any]]:
+    """Search GitHub public repositories for ``query``.
+
+    Uses the unauthenticated GitHub Search API, which is rate-limited
+    (typically 10 requests per hour per IP).  Results are *proposals only*:
+    nothing is installed.  Each returned entry follows the same shape as a
+    catalogue entry, with ``status`` set to ``"candidate"`` and ``license``
+    set to ``"unknown"`` when GitHub does not report an SPDX id.
+
+    Parameters
+    ----------
+    query:
+        Free-text search query (e.g. ``"godot voxel terrain"``).
+    limit:
+        Maximum number of results to return.
+    """
+    url = "https://api.github.com/search/repositories?" + urllib.parse.urlencode({"q": query, "per_page": str(limit)})
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "aes-game-builder",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        # Network failure, rate limit, or unexpected payload: return empty
+        # so the caller can degrade gracefully.
+        return []
+
+    results: list[dict[str, Any]] = []
+    for item in data.get("items", [])[:limit]:
+        license_info = item.get("license") or {}
+        results.append({
+            "id": item.get("full_name", "").lower().replace("/", "-"),
+            "name": item.get("name", ""),
+            "type": "godot_extension",  # default assumption; reviewer refines
+            "repo": item.get("html_url", ""),
+            "license": license_info.get("spdx_id", "unknown") if license_info else "unknown",
+            "godot_versions": [],  # unknown without inspecting the repo
+            "produces": [],  # unknown without inspecting the repo
+            "install_hint": "review manually before installing",
+            "status": "candidate",
+            "notes": item.get("description", "") or "",
+        })
     return results

@@ -24,8 +24,10 @@ _(none)_
 - [x] T004 — Fix `mypy --strict` typing debt (183 errors → 0; two brainstorm defects fixed)
 - [x] T010 — Publish repository to GitHub and keep commits/pushes current
 - [x] T011 — Documentar o projeto: README + docs alinhadas com o estado real
-- [x] T012 — Catálogo estático de projetos externos + recomendação no brainstorming (fase 1)
-    - Fase 2 pendente: busca autônoma no GitHub via browse/playwright quando não houver correspondência no catálogo
+- [x] T012 — Catálogo estático de projetos externos + recomendação no brainstorming (fases 1 e 2)
+    - Fase 1: catálogo estático YAML com 12 projetos + busca no catálogo
+    - Fase 2: busca autônoma no GitHub via API pública quando catálogo não tem match (propostas apenas, sem instalação)
+- [x] T013 — Busca autônoma no GitHub para projetos externos (propostas apenas, sem instalação)
 
 ---
 
@@ -37,3 +39,4 @@ _(none)_
 | 2026-12-04 | T002 | A gate that swallows failures (`|| true`) hides implementation bugs. First version of the new validator compared lowercase severities and passed everything; fixing the test to require non-zero exit exposed it. |
 | 2026-12-04 | T004 | Type errors pointed at behavior: the brainstorm prompt dropped CLI defaults via a `dir()` hack, and the CLI reported graphs that were never written. Make success messages derive from the data (`len(merged_graphs)`), not from a hardcoded expectation. |
 | 2026-12-04 | T011 | Documentação não refletia o código: `SUMMARY.md`/`TODO.md` afirmavam funcionalidades como concluídas que são placeholders; `DESIGN.md` citava módulos inexistentes; não existia `README.md`. Reescrever docs com o estado real e criar `README.md` honesto evita que agentes ou contribuidores futuros baseiem trabalho em afirmações falsas. |
+| 2026-12-04 | T012/T013 | Catálogo estático de projetos externos + busca no GitHub como fallback. Lição: propostas nunca devem instalar automaticamente — sempre exigir confirmação humana; licença desconhecida deve ser marcada como `unknown`, não assumida. |
