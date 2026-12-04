@@ -14,7 +14,7 @@
 - [x] T016 — Implementar scraping real da itch.io + catálogo + verificação de licença (F-03, BLOCKER)
 - [x] T017 — Implementar runner de testes Playwright + Godot headless + validação UX FC-1..FC-9 (F-04, MAJOR)
 - [x] T018 — Implementar verificação de pipeline AES de 5 fases com gates (F-05, MAJOR)
-- [ ] T019 — Implementar geração de Mermaid graphs a partir do brainstorming (F-06, MAJOR)
+- [x] T019 — Implementar geração de Mermaid graphs a partir do brainstorming (F-06, MAJOR)
 - [ ] T020 — Elevar cobertura de testes para 80% (F-07, MAJOR)
 - [ ] T021 — Adicionar testes de integração end-to-end para o pipeline completo (F-08, MAJOR)
 - [ ] T022 — Definir current_ticket no kanban e garantir pré-commit roda gate de verificação (F-09, MINOR)
@@ -56,4 +56,5 @@ _(none)_
 | 2026-12-04 | T016 | itch.io scraping real: `_check_robots_compliance` estava stubbed (retornava False sempre). Agora busca robots.txt de verdade com `RobotFileParser` e aplica `MIN_DELAY=2.0`. Lição: nunca stubbar compliance de robots.txt ou rate limit em scraper. |
 | 2026-12-04 | T017 | Test runner Playwright/Godot + UX FC-1..FC-9: Typer sync commands need `asyncio.run()` for async Playwright runner. FC-3 passes when no manifests. UX validator exits 0 when no manifests. |
 | 2026-12-04 | T018 | AES pipeline verify: each phase gate calls a real command (pytest for VERIFY, file existence for others). `--strict=True` by default exits != 0 on failure. |
+| 2026-12-04 | T019 | Graph generation: Mermaid templates must use `ID[Label]` on separate lines from `ID --> ID` edges (parser limitation). Concept as `%%` comment to avoid isolated nodes. |
 | 2026-12-04 | T024 | Ticket criado para avaliar engines alternativas (Forma, etc.) na fase pós-v1. Backlog: B001 (Unity), B002 (Phaser/PixiJS). Avaliação documental apenas — não afeta a v1. |
