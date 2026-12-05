@@ -9,6 +9,7 @@
 - [ ] T007 — Complete build template rendering to Godot project from graphs+assets
 - [ ] T008 — Implement UX FC-1..FC-9 validation in `aes-game test ux`
 - [ ] T024 — Avaliar engines alternativas para a fase pós-v1 (Forma, etc.) [pós-v1]
+- [ ] T025 — Transformar o AES Game Builder em uma skill instalável do OpenCode [pós-v1]
 - [x] T014 — Sanitizar name e output em init.py para prevenir path traversal (F-01, BLOCKER)
 - [x] T015 — Implementar renderização de templates build.py → projeto Godot (F-02, BLOCKER)
 - [x] T016 — Implementar scraping real da itch.io + catálogo + verificação de licença (F-03, BLOCKER)
