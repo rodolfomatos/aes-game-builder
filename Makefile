@@ -32,8 +32,8 @@ install: install-pip install-skill
 	@echo "  Skills: ~/.config/opencode/skills/aes-game-builder/"
 	@echo ""
 	@echo "Usage:"
-	@echo "  aes-game init \"My Game\" --genre platformer"
-	@echo "  aes-game brainstorm --concept \"Neon platformer\""
+	@echo "  aes-game init "My Game" --genre platformer"
+	@echo "  aes-game brainstorm --concept "Neon platformer""
 	@echo "  aes-game graph validate --all --input graphs"
 	@echo "  make check"
 
@@ -55,12 +55,19 @@ install-pip:
 			}; \
 			pip install -e ".[dev]"; \
 			echo "✅ aes-game CLI installed in .venv"; \
-			echo "   Activate with: source .venv/bin/activate"; \
 		else \
 			echo "❌ pip install failed for an unknown reason."; \
 			exit 1; \
 		fi; \
 	fi
+	@echo "🔗 Creating aes-game command in PATH..."
+	@mkdir -p ~/.local/bin
+	@echo '#!/usr/bin/env bash' > ~/.local/bin/aes-game
+	@echo "PROJECT_DIR=$(shell pwd)" >> ~/.local/bin/aes-game
+	@echo 'exec "$$PROJECT_DIR/.venv/bin/aes-game" "$$@"' >> ~/.local/bin/aes-game
+	@chmod +x ~/.local/bin/aes-game
+	@echo "✅ aes-game CLI available at ~/.local/bin/aes-game"
+	@echo "   Make sure ~/.local/bin is in your PATH (e.g., add 'export PATH=$$HOME/.local/bin:$$PATH' to ~/.bashrc)"
 
 run:
 	@$(AES_RUN)
