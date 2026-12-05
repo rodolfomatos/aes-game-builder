@@ -2,7 +2,7 @@
         docs-check code-check test-check lint-check format-check type-check premise-check \
         graph-check godot-check playwright-check aes-verify asset-verify \
         hostile-lint shadow-count kanban-check diffstory-check \
-        install-hooks install-mcp clean
+        install-hooks install-mcp install-skill uninstall-skill clean
 
 AES_LANGUAGE ?= python
 AES_LINT ?= ruff check
@@ -149,6 +149,21 @@ install-mcp:
 		echo '}'; \
 		} > .opencode/config.json
 		@echo "✅ MCP config written to .opencode/config.json"
+
+install-skill:
+	@echo "📦 Installing OpenCode skill..."
+	@mkdir -p ~/.config/opencode/skills/aes-game-builder
+	@cp SKILL.md ~/.config/opencode/skills/aes-game-builder/
+	@cp skill.yaml ~/.config/opencode/skills/aes-game-builder/
+	@cp triggers.yaml ~/.config/opencode/skills/aes-game-builder/
+	@echo "✅ AES Game Builder skill installed to ~/.config/opencode/skills/aes-game-builder/"
+	@echo "   Trigger commands: aes-game init, brainstorm, assets, graph, test, build, verify"
+	@echo "   Run: make uninstall-skill to remove"
+
+uninstall-skill:
+	@echo "🗑️ Removing OpenCode skill..."
+	@rm -rf ~/.config/opencode/skills/aes-game-builder
+	@echo "✅ AES Game Builder skill removed"
 
 # ============================================================================
 # Clean
