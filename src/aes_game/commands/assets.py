@@ -133,9 +133,8 @@ def download(
     )
 
     if not manifest.exists():
-        console.print(f"[yellow]⚠ Manifest not found: {manifest}[/yellow]")
-        console.print("[dim]No assets to verify[/dim]")
-        raise typer.Exit(code=0)
+        console.print(f"[red]❌ Manifest not found: {manifest}[/red]")
+        raise typer.Exit(code=1)
 
     with manifest.open(encoding="utf-8") as f:
         manifest_data = yaml.safe_load(f) or {}
