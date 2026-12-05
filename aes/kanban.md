@@ -9,7 +9,7 @@
 - [ ] T007 — Complete build template rendering to Godot project from graphs+assets
 - [ ] T008 — Implement UX FC-1..FC-9 validation in `aes-game test ux`
 - [ ] T024 — Avaliar engines alternativas para a fase pós-v1 (Forma, etc.) [pós-v1]
-- [ ] T025 — Transformar o AES Game Builder em uma skill instalável do OpenCode [pós-v1]
+- [x] T025 — Transformar o AES Game Builder em uma skill instalável do OpenCode [pós-v1]
 - [x] T014 — Sanitizar name e output em init.py para prevenir path traversal (F-01, BLOCKER)
 - [x] T015 — Implementar renderização de templates build.py → projeto Godot (F-02, BLOCKER)
 - [x] T016 — Implementar scraping real da itch.io + catálogo + verificação de licença (F-03, BLOCKER)
@@ -59,3 +59,4 @@ _(none)_
 | 2026-12-04 | T018 | AES pipeline verify: each phase gate calls a real command (pytest for VERIFY, file existence for others). `--strict=True` by default exits != 0 on failure. |
 | 2026-12-04 | T019 | Graph generation: Mermaid templates must use `ID[Label]` on separate lines from `ID --> ID` edges (parser limitation). Concept as `%%` comment to avoid isolated nodes. |
 | 2026-12-04 | T024 | Ticket criado para avaliar engines alternativas (Forma, etc.) na fase pós-v1. Backlog: B001 (Unity), B002 (Phaser/PixiJS). Avaliação documental apenas — não afeta a v1. |
+| 2026-12-05 | T025 | Transformar o AES Game Builder em uma skill instalável do OpenCode (SKILL.md, skill.yaml, triggers.yaml, README atualizado). Lição: o formato de skill do OpenCode é simples — apenas arquivos markdown/YAML na raiz do repositório. | |
