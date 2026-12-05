@@ -1,7 +1,6 @@
 """Coverage boost - brainstorm, build, graph, license, test, verify (T020)."""
 
 from pathlib import Path
-from unittest.mock import patch
 
 from typer.testing import CliRunner
 

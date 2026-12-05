@@ -1,6 +1,7 @@
 """Coverage boost - verify hostile_lint (T020)."""
 
 from pathlib import Path
+
 from typer.testing import CliRunner
 
 from aes_game.commands.verify import app as verify_app
@@ -9,7 +10,9 @@ from aes_game.commands.verify import app as verify_app
 def test_verify_hostile_lint_pass(tmp_path: Path) -> None:
     review = tmp_path / "review.md"
     review.write_text(
-        "# Hostile Analysis\n\n## Risk\nThe assumption is risky.\nCost if wrong: high.\nSee src/aes_game/commands/test.py\n",
+        "# Hostile Analysis\n\n## Risk\nThe assumption is risky.\n"
+        "Cost if wrong: high.\n"
+        "See src/aes_game/commands/test.py\n",
         encoding="utf-8",
     )
     runner = CliRunner()

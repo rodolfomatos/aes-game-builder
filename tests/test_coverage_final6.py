@@ -1,7 +1,6 @@
 """Coverage boost - assets.py, init.py, test.py, verify.py (T020)."""
 
 from pathlib import Path
-from unittest.mock import patch
 
 import yaml
 from typer.testing import CliRunner
@@ -12,7 +11,6 @@ from aes_game.scraping.catalog import AssetCatalog
 
 
 def test_assets_discover_empty(tmp_path: Path) -> None:
-    from aes_game.scraping.itch import search_itch_assets_sync
 
     import aes_game.commands.assets as assets_mod
 

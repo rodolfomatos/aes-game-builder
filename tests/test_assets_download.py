@@ -1,6 +1,7 @@
 """Coverage boost - assets.py (T020)."""
 
 from pathlib import Path
+
 from typer.testing import CliRunner
 
 from aes_game.commands.assets import app as assets_app

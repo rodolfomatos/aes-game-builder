@@ -1,11 +1,11 @@
 """Final coverage boost tests (T020)."""
 
 from pathlib import Path
-from unittest.mock import patch
 
 from typer.testing import CliRunner
 
-from aes_game.commands.init import app as init_app, _sanitize_project_name
+from aes_game.commands.init import _sanitize_project_name
+from aes_game.commands.init import app as init_app
 from aes_game.scraping.catalog import AssetCatalog
 from aes_game.scraping.license import LicenseType, validate_license
 from aes_game.testing.godot_headless import GodotHeadlessConfig, GodotHeadlessRunner
@@ -52,7 +52,6 @@ def test_catalog_mark_downloaded(tmp_path: Path) -> None:
 
 
 def test_godot_headless_single_test(tmp_path: Path, monkeypatch) -> None:
-    import subprocess
 
     import aes_game.testing.godot_headless as gh_mod
 

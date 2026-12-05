@@ -1,9 +1,11 @@
 """Coverage boost - init.py sanitize (T020)."""
 
 from pathlib import Path
+
 from typer.testing import CliRunner
 
-from aes_game.commands.init import app as init_app, _sanitize_project_name
+from aes_game.commands.init import _sanitize_project_name
+from aes_game.commands.init import app as init_app
 
 
 def test_sanitize_project_name_all_cases() -> None:

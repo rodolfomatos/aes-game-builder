@@ -5,7 +5,6 @@ from pathlib import Path
 from aes_game.testing.playwright_runner import (
     PlaywrightConfig,
     PlaywrightTestRunner,
-    TestFunc,
     TestResult,
     TestSuiteResult,
 )
@@ -96,7 +95,7 @@ def test_test_suite_result_all_fields() -> None:
 
 
 def test_test_func_type() -> None:
-    from typing import Any, Awaitable, Callable
+    from typing import Any
 
     async def dummy(page: Any) -> None:
         pass

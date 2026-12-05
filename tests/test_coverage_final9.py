@@ -1,11 +1,9 @@
 """Coverage boost - playwright_runner.py, assets.py, init.py (T020)."""
 
 from pathlib import Path
-from unittest.mock import patch
 
 from typer.testing import CliRunner
 
-from aes_game.commands.assets import app as assets_app
 from aes_game.commands.init import app as init_app
 from aes_game.commands.verify import app as verify_app
 from aes_game.scraping.catalog import AssetCatalog
@@ -160,7 +158,9 @@ def test_init_sanitize_all(tmp_path: Path) -> None:
 def test_verify_hostile_lint(tmp_path: Path) -> None:
     review = tmp_path / "review.md"
     review.write_text(
-        "# Hostile Analysis\n\n## Risk\nThe assumption is risky.\nCost if wrong: high.\nSee src/aes_game/commands/test.py\n",
+        "# Hostile Analysis\n\n## Risk\nThe assumption is risky.\n"
+        "Cost if wrong: high.\n"
+        "See src/aes_game/commands/test.py\n",
         encoding="utf-8",
     )
     runner = CliRunner()

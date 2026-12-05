@@ -25,6 +25,11 @@ setup:
 	@echo "Setting up $(AES_LANGUAGE)..."
 	uv sync 2>/dev/null || pip install -e ".[dev]"
 
+install:
+	@echo "Installing aes-game..."
+	pip install -e ".[dev]"
+	@echo "✅ aes-game installed. Run: aes-game --help"
+
 run:
 	@$(AES_RUN)
 

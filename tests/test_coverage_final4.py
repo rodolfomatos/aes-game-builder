@@ -1,16 +1,13 @@
 """Final coverage push - itch.py, playwright_runner.py, assets.py (T020)."""
 
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, patch
 
-import pytest
 from typer.testing import CliRunner
 
 from aes_game.commands.assets import app as assets_app
 from aes_game.scraping.itch import AssetMetadata, ItchScraper
 from aes_game.testing.playwright_runner import (
     PlaywrightConfig,
-    PlaywrightTestRunner,
     TestResult,
     TestSuiteResult,
 )

@@ -1,12 +1,9 @@
 """Coverage boost - itch.py and playwright_runner.py (T020)."""
 
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, patch
-
-import pytest
 
 from aes_game.scraping.itch import AssetMetadata, ItchScraper
-from aes_game.scraping.license import LicenseType, validate_license
+from aes_game.scraping.license import LicenseType
 from aes_game.testing.godot_headless import GodotHeadlessConfig, GodotHeadlessRunner
 
 
@@ -71,7 +68,7 @@ def test_itch_scraper_rate_limit_timing() -> None:
         await scraper._rate_limit()
 
     start = time.time()
-    asyncio_run = asyncio.run(run_twice())
+    asyncio.run(run_twice())
     elapsed = time.time() - start
     # Should have waited at least 0.05s on second call
     assert elapsed >= 0.04
@@ -154,7 +151,6 @@ def test_validate_license_all() -> None:
 
 
 def test_godot_headless_all_paths(tmp_path: Path, monkeypatch) -> None:
-    import subprocess
 
     import aes_game.testing.godot_headless as gh_mod
 

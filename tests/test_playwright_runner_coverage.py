@@ -1,16 +1,12 @@
 """Coverage boost - playwright_runner.py runner methods (T020)."""
 
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, patch
-
-import pytest
 
 from aes_game.testing.playwright_runner import (
     PlaywrightConfig,
     PlaywrightTestRunner,
     TestResult,
     TestSuiteResult,
-    run_playwright_tests,
 )
 
 

@@ -1,9 +1,7 @@
 """Coverage boost - final push to 80% (T020)."""
 
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
-import pytest
 from typer.testing import CliRunner
 
 from aes_game.commands.init import app as init_app
@@ -90,7 +88,6 @@ def test_catalog_record_and_mark(tmp_path: Path) -> None:
 
 
 def test_godot_headless_runner_all_paths(tmp_path: Path, monkeypatch) -> None:
-    import subprocess
 
     import aes_game.testing.godot_headless as gh_mod
 
