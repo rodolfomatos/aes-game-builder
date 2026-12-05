@@ -1,6 +1,6 @@
 # T006 — Implementar scraping real da itch.io + catálogo + verificação de licença
 
-- **Status:** In Progress
+- **Status:** Done (implementação final em T027)
 - **Owner:** agent (opencode/big-pickle)
 - **Date:** 2026-12-05
 - **Mode:** AES-standard

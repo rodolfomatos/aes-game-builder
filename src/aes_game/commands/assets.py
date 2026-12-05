@@ -1,5 +1,6 @@
 """aes-game assets command - Asset discovery, download, verification."""
 
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +11,11 @@ from rich.panel import Panel
 from rich.table import Table
 
 from aes_game.scraping.catalog import AssetCatalog
-from aes_game.scraping.itch import search_itch_assets_sync
+from aes_game.scraping.itch import (
+    AssetMetadata,
+    download_itch_asset_sync,
+    search_itch_assets_sync,
+)
 from aes_game.scraping.license import (
     LicenseType,
     validate_license,
@@ -54,6 +59,51 @@ def _subdir_for_format(file_format: str) -> str:
     return "other"
 
 
+def _asset_to_manifest_entry(asset: AssetMetadata) -> dict[str, Any]:
+    """Serialise an asset into a manifest entry, preserving attribution."""
+    return {
+        "id": asset.id,
+        "title": asset.title,
+        "author": asset.author,
+        "author_url": asset.author_url,
+        "license": asset.license,
+        "page_url": str(asset.page_url),
+        "download_url": str(asset.download_url) if asset.download_url else None,
+        "tags": list(asset.tags),
+        "file_formats": list(asset.file_formats),
+        "file_size": asset.file_size,
+        "updated": asset.updated,
+    }
+
+
+def _manifest_path_for(catalog_path: Path) -> Path:
+    """Manifest lives next to the catalog database."""
+    return catalog_path.parent / "manifest.yaml"
+
+
+def _looks_like_direct_file(url: str) -> bool:
+    """Heuristic: direct CDN/file URLs can be fetched without a browser flow."""
+    lowered = url.lower()
+    if "/purchase" in lowered or "/download" in lowered:
+        return False
+    if "itch.zone" in lowered:
+        return True
+    return Path(lowered.split("?", 1)[0]).suffix in {
+        ".zip",
+        ".rar",
+        ".7z",
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".webp",
+        ".ogg",
+        ".wav",
+        ".mp3",
+        ".ttf",
+        ".otf",
+    }
+
+
 @app.command()
 def discover(
     tags: list[str] = typer.Option(None, "--tags", "-t", help="Search tags (e.g., platformer,pixel-art)"),
@@ -80,18 +130,19 @@ def discover(
     output.parent.mkdir(parents=True, exist_ok=True)
     catalog = AssetCatalog(output)
 
-    # Discover via itch.io scraper
+    # Discover via itch.io scraper. Ask for all verified candidates (no
+    # license filter here) so the report can show found vs. rejected counts.
     raw_assets = search_itch_assets_sync(
         tags=tags,
         genre=genre,
-        licenses=None,  # scraper returns all; we filter below
+        licenses=None,
         max_results=max_results,
     )
 
-    # Filter by allowed licenses
+    # Filter by allowed licenses (defence in depth; scraper already filters).
     allowed = {lic.upper() for lic in licenses}
-    compliant: list[Any] = []
-    rejected: list[Any] = []
+    compliant: list[AssetMetadata] = []
+    rejected: list[AssetMetadata] = []
     for asset in raw_assets:
         result = validate_license(asset.license)
         if result.allowed and asset.license.upper() in allowed:
@@ -108,11 +159,25 @@ def discover(
         except Exception as exc:  # pragma: no cover - catalog write failure
             console.print(f"[red]❌ Failed to store {asset.id}: {exc}[/red]")
 
+    # Write the manifest consumed by `assets download` and `assets verify`.
+    manifest_path = _manifest_path_for(output)
+    manifest_data = {
+        "schema": "aes/assets-v1",
+        "source": "itch.io",
+        "generated_at": datetime.now(UTC).isoformat(),
+        "assets": [_asset_to_manifest_entry(asset) for asset in compliant],
+    }
+    manifest_path.write_text(
+        yaml.safe_dump(manifest_data, sort_keys=False, allow_unicode=True),
+        encoding="utf-8",
+    )
+
     console.print("\n[green]✓ Discovery complete![/green]")
     console.print(f"   - {len(raw_assets)} raw asset(s) found")
     console.print(f"   - {len(compliant)} license-compliant (stored in catalog)")
     console.print(f"   - {len(rejected)} rejected (license not allowed)")
     console.print(f"   - Catalog: {output}")
+    console.print(f"   - Manifest: {manifest_path}")
 
 
 @app.command()
@@ -150,47 +215,79 @@ def download(
 
     downloaded = 0
     skipped = 0
+    failed = 0
     for entry in assets:
         asset_id = entry.get("id", "")
-        download_url = entry.get("download_url", "")
-        file_format = entry.get("file_format", "").lower()
+        download_url = entry.get("download_url") or ""
+        page_url = entry.get("page_url") or ""
+        file_format = (entry.get("file_format") or "").lower()
 
-        if not download_url:
-            console.print(f"[yellow]⚠ {asset_id}: no download URL, skipping[/yellow]")
+        saved_paths: list[Path] = []
+
+        # 1) Direct file/CDN URL → plain HTTP download.
+        if download_url and _looks_like_direct_file(download_url):
+            import httpx
+
+            suffix = Path(download_url.split("?", 1)[0]).suffix or file_format or ".bin"
+            subdir = _subdir_for_format(suffix)
+            dest_dir = output_dir / subdir
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            dest_path = dest_dir / f"{asset_id}{suffix}"
+
+            if resume and dest_path.exists() and dest_path.stat().st_size > 0:
+                console.print(f"[dim]  [skip] {asset_id} already exists[/dim]")
+                skipped += 1
+                continue
+
+            try:
+                with httpx.stream("GET", download_url, timeout=30.0) as resp:
+                    resp.raise_for_status()
+                    with dest_path.open("wb") as f:
+                        for chunk in resp.iter_bytes():
+                            f.write(chunk)
+                saved_paths.append(dest_path)
+            except Exception as exc:  # pragma: no cover - network failure
+                console.print(f"[red]  ✗ {asset_id}: {exc}[/red]")
+                failed += 1
+                continue
+
+        # 2) No direct URL → drive the real itch.io browser download flow.
+        elif page_url:
+            try:
+                saved_paths = download_itch_asset_sync(
+                    page_url,
+                    output_dir / "packages",
+                    asset_id,
+                    resume=resume,
+                )
+            except Exception as exc:  # pragma: no cover - browser/network failure
+                console.print(f"[red]  ✗ {asset_id}: {exc}[/red]")
+                failed += 1
+                continue
+
+            if not saved_paths:
+                console.print(
+                    f"[yellow]⚠ {asset_id}: no downloadable file (paid asset or page layout changed)[/yellow]"
+                )
+                failed += 1
+                continue
+
+        else:
+            console.print(f"[yellow]⚠ {asset_id}: no download URL or page URL, skipping[/yellow]")
             skipped += 1
             continue
 
-        subdir = _subdir_for_format(file_format)
-        dest_dir = output_dir / subdir
-        dest_dir.mkdir(parents=True, exist_ok=True)
-        dest_path = dest_dir / f"{asset_id}{Path(download_url).suffix or '.bin'}"
+        downloaded += 1
+        console.print(f"[green]  ✓[/green] {asset_id} → {saved_paths[0].relative_to(output_dir)}")
 
-        if resume and dest_path.exists():
-            console.print(f"[dim]  [skip] {asset_id} already exists[/dim]")
-            skipped += 1
-            continue
-
-        # Download
-        import httpx
-
-        try:
-            with httpx.stream("GET", download_url, timeout=30.0) as resp:
-                resp.raise_for_status()
-                with dest_path.open("wb") as f:
-                    for chunk in resp.iter_bytes():
-                        f.write(chunk)
-            downloaded += 1
-            console.print(f"[green]  ✓[/green] {asset_id} → {subdir}/")
-
-            # Update catalog
-            if cat:
-                cat.mark_downloaded(asset_id, dest_path)
-        except Exception as exc:  # pragma: no cover - network failure
-            console.print(f"[red]  ✗ {asset_id}: {exc}[/red]")
+        if cat and saved_paths:
+            cat.mark_downloaded(asset_id, saved_paths[0])
 
     console.print("\n[green]✓ Download complete![/green]")
     console.print(f"   - {downloaded} downloaded")
     console.print(f"   - {skipped} skipped")
+    if failed:
+        console.print(f"   - {failed} failed")
     console.print(f"   - Output: {output_dir}")
 
 

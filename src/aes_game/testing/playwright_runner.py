@@ -94,12 +94,15 @@ class PlaywrightTestRunner:
         assert self.playwright is not None
         for browser_name in self.config.browsers:
             browser_type = getattr(self.playwright, browser_name)
-            self.browser = await browser_type.launch(headless=not self.config.headed)
-            self.context = await self.browser.new_context()
-            self.page = await self.context.new_page()
+            browser = await browser_type.launch(headless=not self.config.headed)
+            self.browser = browser
+            context = await browser.new_context()
+            self.context = context
+            page = await context.new_page()
+            self.page = page
 
             # Set default timeout
-            self.page.set_default_timeout(self.config.timeout)
+            page.set_default_timeout(self.config.timeout)
 
     async def teardown(self) -> None:
         """Cleanup browser and web server."""

@@ -133,11 +133,17 @@ O projeto segue o protocolo AES com rigor:
 
 ## Limitações (v1.0)
 
-- Sem integração com LLM real nas personas (placeholder)
-- Sem scraping real da itch.io (placeholder)
-- Sem renderização completa de templates Godot (placeholder)
-- Sem testes Playwright/Godot reais (placeholder)
-- Cobertura de testes ainda baixa (~75%)
+- Personas usam heurísticas determinísticas, não um LLM (T005 em aberto).
+- O scraping da itch.io é real (Playwright, rate limit ≥2 s, robots.txt), mas a licença é
+  detetada por heurística sobre o texto da página; ativos sem licença reconhecível ficam
+  `Unknown` e são rejeitados por omissão.
+- `assets download` descarrega o primeiro ficheiro de ativos gratuitos / "pay what you want";
+  ativos pagos não são descarregados.
+- `build` renderiza templates estáticos (`project.godot`, cena principal, autoload, player,
+  export presets); a variação fina a partir dos grafos ainda é limitada.
+- Os testes UI/UX FC-1..FC-9 são reais; o E2E de jogo com Playwright/Godot exige um projeto
+  gerado com export web.
+- Cobertura de testes ~75%.
 
 ## Licença
 

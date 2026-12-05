@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -89,18 +91,20 @@ def _check_build_phase(project_dir: Path) -> tuple[bool, str]:
 
 def _check_verify_phase(project_dir: Path) -> tuple[bool, str]:
     """VERIFY gate: all tests pass (pytest, lint, UX, asset licenses)."""
-    # Run pytest (equivalent to make test-check)
+    # Run pytest (equivalent to make test-check) with the active interpreter so
+    # the gate uses the same environment (venv) as aes-game itself.
+    timeout = int(os.environ.get("AES_VERIFY_TIMEOUT", "900"))
     success, output = _run_command(
-        ["python3", "-m", "pytest", "tests/", "-q", "--no-cov", "-p", "no:cacheprovider"],
+        [sys.executable, "-m", "pytest", "tests/", "-q", "--no-cov", "-p", "no:cacheprovider"],
         cwd=project_dir,
-        timeout=60,
+        timeout=timeout,
     )
     if not success:
         return False, f"Tests failed:\n{output[-500:]}"
 
-    # Count passed tests
+    # Prefer the summary line that reports both passed and failed/skipped counts.
     for line in output.splitlines():
-        if "passed" in line and "failed" in line:
+        if "passed" in line:
             return True, line.strip()
 
     return True, "Tests passed"

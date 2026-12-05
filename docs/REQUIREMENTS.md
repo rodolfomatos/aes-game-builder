@@ -7,7 +7,7 @@
 - [x] `aes-game brainstorm` — 8 personas, synthesis, conflict detection, hostile analysis, 6 Mermaid graphs (placeholder output)
 - [x] `aes-game graph validate --all` — validates all 6 graph types in `graphs/`
 - [ ] `aes-game init "Nome" --genre platformer` — cria projeto Godot + estrutura AES (esqueleto; geração real pendente)
-- [ ] `aes-game assets discover/download/verify` — itch.io scraping, catálogo SQLite, licenças (placeholder)
+- [x] `aes-game assets discover/download/verify` — itch.io scraping real (Playwright, rate limit ≥2 s, robots.txt), catálogo SQLite, licenças por heurística de texto, manifest e download
 - [ ] `aes-game build` — renderização de templates → projeto Godot (placeholder)
 - [ ] `aes-game test ui/ux` — Playwright + Godot headless, FC-1..FC-9 (placeholder)
 - [ ] `aes-game verify --phase all` — pipeline AES de 5 fases (placeholder)

@@ -52,18 +52,20 @@ def _prompt_concept(
 ) -> dict[str, str]:
     """Interactively prompt for concept details."""
     if not concept:
-        concept = typer.prompt(
-            "Game concept (one sentence)",
-            default="a platformer where the player must navigate challenging levels",
+        concept = str(
+            typer.prompt(
+                "Game concept (one sentence)",
+                default="a platformer where the player must navigate challenging levels",
+            )
         )
     if not genre:
-        genre = typer.prompt("Genre", default="platformer")
+        genre = str(typer.prompt("Genre", default="platformer"))
     if not theme:
-        theme = typer.prompt("Theme", default="adventure")
+        theme = str(typer.prompt("Theme", default="adventure"))
     if not target_age:
-        target_age = typer.prompt("Target age", default="10+")
+        target_age = str(typer.prompt("Target age", default="10+"))
     if not core_mechanic:
-        core_mechanic = typer.prompt("Core mechanic seed", default="jump and dash")
+        core_mechanic = str(typer.prompt("Core mechanic seed", default="jump and dash"))
 
     return {
         "concept": concept,

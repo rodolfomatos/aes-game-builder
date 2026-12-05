@@ -17,12 +17,12 @@ CLI tool (`aes-game`) that generates complete, production-ready Godot game proje
 | `brainstorm` (8 personas, síntese, conflitos, 6 graphs) | ✅ Funciona com output de placeholder |
 | `graph validate --all` (6 tipos de grafo Mermaid) | ✅ Funciona |
 | `init` — scaffolding do projeto Godot + estrutura AES | ⚠️ Command existe; geração real ainda em placeholder |
-| `assets` (discover/download/verify itch.io) | ⚠️ Placeholder ("not yet implemented") |
-| `build` (render templates → Godot project) | ⚠️ Placeholder ("not yet implemented") |
-| `test` (Playwright + Godot headless) | ⚠️ Placeholder ("not yet implemented") |
-| `verify` (5 fases do pipeline AES) | ⚠️ Placeholder ("not yet implemented") |
-| LLM real nas personas | ❌ Não integrado (placeholder) |
-| Scraping real da itch.io | ❌ Não integrado (placeholder) |
+| `assets` (discover/download/verify itch.io) | ✅ Scraping real + licenças + manifest + download |
+| `build` (render templates → Godot project) | ✅ Renderiza projeto Godot a partir de templates |
+| `test` (Playwright + Godot headless) | ✅ UX FC-1..FC-9; runner Playwright/Godot implementado |
+| `verify` (5 fases do pipeline AES) | ✅ Gates reais por fase |
+| LLM real nas personas | ❌ Não integrado (heurísticas determinísticas) |
+| Scraping real da itch.io | ✅ Playwright; licença detetada por heurística de texto |
 
 > **Não confie em `docs/SUMMARY.md`, `docs/TODO.md` nem em partes de `docs/DESIGN.md`/`docs/ROADMAP.md` como fonte da verdade: eles ainda refletem o estado aspiracional (pré-v1), não o código real.** Este README é a fonte honesta do que está implementado hoje.
 
@@ -108,12 +108,12 @@ make check
 | Comando | Descrição | Estado |
 |---------|-----------|--------|
 | `aes-game init` | Cria novo projeto Godot com estrutura AES | ⚠️ Esqueleto |
-| `aes-game brainstorm` | Brainstorm multi-pessoa (8 perspetivas) | ✅ Placeholder funcional |
-| `aes-game assets` | Descobrir, baixar, verificar ativos da itch.io | ⚠️ Placeholder |
+| `aes-game brainstorm` | Brainstorm multi-pessoa (8 perspetivas) | ✅ Heurísticas determinísticas |
+| `aes-game assets` | Descobrir, baixar, verificar ativos da itch.io | ✅ Real (Playwright) |
 | `aes-game graph` | Gerar e validar grafos Mermaid (6 tipos) | ✅ `validate` funcional |
-| `aes-game test` | Testes UI/UX (Playwright + Godot headless) | ⚠️ Placeholder |
-| `aes-game build` | Render templates → projeto Godot completo | ⚠️ Placeholder |
-| `aes-game verify` | Pipeline AES completo (5 fases) | ⚠️ Placeholder |
+| `aes-game test` | Testes UI/UX (Playwright + Godot headless) | ✅ UX FC-1..FC-9 |
+| `aes-game build` | Render templates → projeto Godot completo | ✅ Templates Godot |
+| `aes-game verify` | Pipeline AES completo (5 fases) | ✅ Gates por fase |
 
 ---
 
@@ -173,8 +173,10 @@ Consulte `docs/ROADMAP.md` para o plano de 6 sprints (foundation → brainstormi
 
 ## Limitações conhecidas (v1.0)
 
-- Sem integração com LLM real nas personas (placeholder).
-- Sem scraping real da itch.io (placeholder).
-- Sem renderização de templates Godot (placeholder).
-- Sem testes Playwright/Godot reais (placeholder).
-- Cobertura de testes ainda baixa (~53%); meta é 80% (T003).
+- Personas usam heurísticas determinísticas, não um LLM (T005 em aberto).
+- O scraping da itch.io é real, mas a licença é detetada por heurística de texto; ativos sem
+  licença reconhecível ficam `Unknown` e são rejeitados por omissão.
+- `assets download` descarrega o primeiro ficheiro de ativos gratuitos / "pay what you want";
+  ativos pagos não são descarregados.
+- `build` renderiza templates estáticos; a variação fina a partir dos grafos é limitada.
+- Cobertura de testes ~75%; meta é 80% (T003).

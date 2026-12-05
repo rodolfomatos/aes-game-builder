@@ -5,7 +5,7 @@
 - [ ] T009 — Graph parser must handle `node[Label] --> node[Label]` single-line edges
 - [ ] T003 — Add command-level tests (init/build/test/verify/brainstorm) to raise coverage toward 80%
 - [ ] T005 — Wire real LLM integration into brainstorm personas (replace placeholder outputs)
-- [ ] T006 — Implement real itch.io Playwright scraping + asset download/verify flow
+- [x] T006 — Implement real itch.io Playwright scraping + asset download/verify flow
 - [ ] T007 — Complete build template rendering to Godot project from graphs+assets
 - [ ] T008 — Implement UX FC-1..FC-9 validation in `aes-game test ux`
 - [ ] T024 — Avaliar engines alternativas para a fase pós-v1 (Forma, etc.) [pós-v1]
@@ -40,6 +40,9 @@ _(none)_
     - Fase 1: catálogo estático YAML com 12 projetos + busca no catálogo
     - Fase 2: busca autônoma no GitHub via API pública quando catálogo não tem match (propostas apenas, sem instalação)
 - [x] T013 — Busca autônoma no GitHub para projetos externos (propostas apenas, sem instalação)
+- [x] T027 — itch.io: licenças reais, manifest e download funcional (fecha T006)
+    - Licença detetada por heurística de texto na página do ativo (`Unknown` quando incerta)
+    - `discover` grava `assets/manifest.yaml`; `download` usa o fluxo real de browser da itch.io
 
 ---
 
@@ -59,4 +62,5 @@ _(none)_
 | 2026-12-04 | T018 | AES pipeline verify: each phase gate calls a real command (pytest for VERIFY, file existence for others). `--strict=True` by default exits != 0 on failure. |
 | 2026-12-04 | T019 | Graph generation: Mermaid templates must use `ID[Label]` on separate lines from `ID --> ID` edges (parser limitation). Concept as `%%` comment to avoid isolated nodes. |
 | 2026-12-04 | T024 | Ticket criado para avaliar engines alternativas (Forma, etc.) na fase pós-v1. Backlog: B001 (Unity), B002 (Phaser/PixiJS). Avaliação documental apenas — não afeta a v1. |
-| 2026-12-05 | T025 | Transformar o AES Game Builder em uma skill instalável do OpenCode (SKILL.md, skill.yaml, triggers.yaml, README atualizado). Lição: o formato de skill do OpenCode é simples — apenas arquivos markdown/YAML na raiz do repositório. | |
+| 2026-12-05 | T025 | Transformar o AES Game Builder em uma skill instalável do OpenCode (SKILL.md, skill.yaml, triggers.yaml, README atualizado). Lição: o formato de skill do OpenCode é simples — apenas arquivos markdown/YAML na raiz do repositório. |
+| 2026-12-05 | T027 | `assets discover` mostrava 0 conformes porque os cards da itch.io não trazem licença e o scraper nunca visitava a página do ativo. Lição: não inferir licença a partir de cards; visitar a página, usar word-boundaries (`mit` dentro de `submit`) e reportar `Unknown` em vez de adivinhar. O download real exige o fluxo `/purchase` → "No thanks" → botão JS, capturado como `Download` do Playwright. | |

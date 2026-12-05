@@ -20,7 +20,7 @@ Todos os 7 comandos estão registados em `src/aes_game/__main__.py`:
 |---------|--------|------------|
 | `init` | ⚠️ Esqueleto | Estrutura do projeto Godot + AES (geração real pendente) |
 | `brainstorm` | ✅ Placeholder funcional | 8 personas, síntese, conflitos, hostil, 6 graphs |
-| `assets` | ⚠️ Placeholder | Descobrir/baixar/verificar ativos da itch.io |
+| `assets` | ✅ Real (Playwright) | Descobrir/baixar/verificar ativos da itch.io; licença por heurística de texto |
 | `graph` | ✅ `validate` funcional | Gerar e validar grafos Mermaid (6 tipos) |
 | `test` | ⚠️ Placeholder | Playwright + Godot headless, FC-1..FC-9 |
 | `build` | ⚠️ Placeholder | Render templates → projeto Godot |
@@ -37,7 +37,7 @@ Todos os 7 comandos estão registados em `src/aes_game/__main__.py`:
 | `graph/validators.py` | ✅ | Validação de grafos Mermaid (ciclos, reachabilidade, etc.) |
 | `graph/types.py` | ✅ | Schemas Pydantic dos grafos |
 | `graph/mermaid.py` | ❌ [planeado] | Não existe |
-| `scraping/itch.py` | ✅ | Esqueleto do scraper (não conectado à itch.io real) |
+| `scraping/itch.py` | ✅ | Scraper Playwright real: busca, licença, catálogo e download |
 | `scraping/catalog.py` | ✅ | Catálogo SQLite de ativos |
 | `scraping/license.py` | ✅ | Validação de licenças (CC0, CC-BY, MIT, OGA-BY, GPL, UNKNOWN) |
 | `testing/playwright_runner.py` | ✅ | Esqueleto do runner Playwright (não executa testes reais) |
