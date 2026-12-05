@@ -39,8 +39,28 @@ install: install-pip install-skill
 
 install-pip:
 	@echo "📦 Installing Python package..."
-	pip install -e ".[dev]"
-	@echo "✅ aes-game CLI installed"
+	@if pip install -e ".[dev]" 2>/dev/null; then \
+		echo "✅ aes-game CLI installed"; \
+	else \
+		echo "⚠️  pip install failed — checking if externally managed..."; \
+		if python3 -m pip install -e ".[dev]" 2>&1 | grep -q "externally-managed-environment"; then \
+			echo "🔧 Detected externally-managed environment — creating virtualenv..."; \
+			python3 -m venv .venv 2>/dev/null || python3 -m venv venv 2>/dev/null || { \
+				echo "❌ Failed to create virtualenv. Install python3-venv first."; \
+				exit 1; \
+			}; \
+			. .venv/bin/activate 2>/dev/null || . venv/bin/activate 2>/dev/null || { \
+				echo "❌ Failed to activate virtualenv."; \
+				exit 1; \
+			}; \
+			pip install -e ".[dev]"; \
+			echo "✅ aes-game CLI installed in .venv"; \
+			echo "   Activate with: source .venv/bin/activate"; \
+		else \
+			echo "❌ pip install failed for an unknown reason."; \
+			exit 1; \
+		fi; \
+	fi
 
 run:
 	@$(AES_RUN)
