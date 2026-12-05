@@ -1,0 +1,100 @@
+# Triggers para ativação da skill AES Game Builder
+# Estes gatilhos disparam o carregamento da skill quando o usuário
+# menciona tópicos relacionados à criação de jogos Godot com AES.
+
+triggers:
+  # --- Inicialização de projeto ---
+  - pattern: "aes-game init"
+    description: "Criar novo projeto Godot com estrutura AES"
+    priority: high
+
+  - pattern: "criar jogo godot"
+    description: "Iniciar novo projeto Godot com estrutura AES"
+    priority: high
+
+  - pattern: "novo jogo godot"
+    description: "Iniciar novo projeto Godot com estrutura AES"
+    priority: medium
+
+  # --- Brainstorming ---
+  - pattern: "aes-game brainstorm"
+    description: "Brainstorming multi-pessoa (8 perspectivas)"
+    priority: high
+
+  - pattern: "brainstorm jogo"
+    description: "Gerar ideias para conceito de jogo"
+    priority: medium
+
+  - pattern: "brainstorm conceito"
+    description: "Gerar ideias para conceito de jogo"
+    priority: medium
+
+  # --- Asset pipeline ---
+  - pattern: "aes-game assets"
+    description: "Descobrir, baixar, verificar ativos da itch.io"
+    priority: high
+
+  - pattern: "descobrir ativos"
+    description: "Buscar ativos gratuitos da itch.io"
+    priority: medium
+
+  - pattern: "verificar licença ativo"
+    description: "Verificar conformidade de licença de ativos"
+    priority: medium
+
+  # --- Graph system ---
+  - pattern: "aes-game graph"
+    description: "Gerar e validar grafos Mermaid (6 tipos)"
+    priority: high
+
+  - pattern: "validar grafo mermaid"
+    description: "Validar grafos Mermaid contra regras de domínio"
+    priority: medium
+
+  - pattern: "gerar grafo"
+    description: "Gerar grafos Mermaid a partir de brainstorming"
+    priority: medium
+
+  # --- Testing ---
+  - pattern: "aes-game test"
+    description: "Testes UI/UX (Playwright + Godot headless)"
+    priority: high
+
+  - pattern: "testar jogo godot"
+    description: "Executar testes de interface em jogo Godot"
+    priority: medium
+
+  - pattern: "validar ux jogo"
+    description: "Validar manifestos UX FC-1..FC-9"
+    priority: medium
+
+  # --- Build ---
+  - pattern: "aes-game build"
+    description: "Render templates → projeto Godot completo"
+    priority: high
+
+  - pattern: "build jogo godot"
+    description: "Renderizar templates para projeto Godot"
+    priority: medium
+
+  # --- Verify ---
+  - pattern: "aes-game verify"
+    description: "Pipeline AES completo (5 fases com gates)"
+    priority: high
+
+  - pattern: "verificar pipeline aes"
+    description: "Executar verificação completa do pipeline AES"
+    priority: medium
+
+  # --- General project creation ---
+  - pattern: "criar projeto aes"
+    description: "Iniciar novo projeto com estrutura AES completa"
+    priority: medium
+
+  - pattern: "aes game builder"
+    description: "AES Game Builder - gerar jogos Godot com engenharia"
+    priority: high
+
+  - pattern: "protocolo aes jogo"
+    description: "Aplicar protocolo AES a desenvolvimento de jogos"
+    priority: medium

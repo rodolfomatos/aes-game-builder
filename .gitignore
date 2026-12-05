@@ -20,3 +20,4 @@ aes/verification/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
+.coverage.ilab.*

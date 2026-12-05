@@ -1,0 +1,92 @@
+# Skill metadata for AES Game Builder
+# OpenCode skill registration file
+
+skill:
+  id: aes-game-builder
+  name: AES Game Builder
+  version: "0.1.0"
+  description: >
+    CLI tool that generates complete Godot game projects using the AES
+    engineering protocol. Each game gets its own AES structure (kanban,
+    sprints, tickets, shadow docs, hostile insights) with multi-persona
+    brainstorming, Mermaid graph-driven design, automated asset discovery
+    from itch.io, and autonomous UI/UX validation via Playwright.
+  author: Rodolfo Matos
+  repository: https://github.com/rodolfomatos/aes-game-builder
+  status: experimental
+  stage: pre-v1.0
+
+# Language/runtime requirements
+runtime:
+  language: python
+  version: ">=3.11"
+  dependencies:
+    - typer>=0.12
+    - rich>=13.7
+    - pydantic>=2.7
+    - pydantic-settings>=2.3
+    - pyyaml>=6.0
+    - playwright>=1.44
+    - httpx>=0.27
+    - jinja2>=3.1
+    - sqlite-utils>=3.35
+    - python-slugify>=8.0
+    - tenacity>=8.2
+    - structlog>=24.1
+
+# Optional runtime dependencies (for full functionality)
+optional_dependencies:
+  godot: ">=4.3"
+  playwright_browsers: ["chromium", "firefox", "webkit"]
+
+# Commands exposed by this skill
+commands:
+  - name: aes-game
+    description: AES Game Builder CLI - Generate Godot games with engineering rigor
+    subcommands:
+      - init: "Create new Godot project with full AES structure"
+      - brainstorm: "Multi-persona AI brainstorming (8 perspectives)"
+      - assets: "Discover, download, verify free assets from itch.io"
+      - graph: "Generate and validate Mermaid graphs (6 types)"
+      - test: "Autonomous UI/UX testing (Playwright + Godot headless)"
+      - build: "Render templates → complete Godot project + exports"
+      - verify: "Full AES pipeline verification (5 phases)"
+
+# Triggers file
+triggers_file: triggers.yaml
+
+# Documentation
+documentation:
+  readme: README.md
+  skill: SKILL.md
+  api: docs/DESIGN.md
+  quality_gates: docs/QUALITY_GATES.md
+
+# Installation
+install:
+  method: pip
+  command: pip install -e ".[dev]"
+  repository: https://github.com/rodolfomatos/aes-game-builder.git
+
+# Limitations and notes
+limitations:
+  - "No real LLM integration in personas (placeholder output)"
+  - "No real itch.io scraping (placeholder output)"
+  - "No real template rendering for Godot project generation (placeholder)"
+  - "No real Playwright/Godot test execution (placeholder)"
+  - "Test coverage still low (~75%)"
+
+# Tags for discovery
+tags:
+  - godot
+  - game-dev
+  - aes
+  - pipeline
+  - brainstorming
+  - assets
+  - mermaid
+  - cli
+  - python
+
+# License
+license: "TBD - to be defined before v1.0"

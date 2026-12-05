@@ -49,6 +49,42 @@ uv sync --dev
 
 ---
 
+## Instalação como skill do OpenCode
+
+O AES Game Builder pode ser usado como uma skill do OpenCode. Os arquivos de skill estão na raiz do repositório:
+
+- `SKILL.md` — documentação completa da skill
+- `skill.yaml` — metadados da skill
+- `triggers.yaml` — gatilhos de ativação
+
+### Instalar como skill
+
+```bash
+# Clone o repositório
+git clone https://github.com/rodolfomatos/aes-game-builder.git
+cd aes-game-builder
+
+# Instale as dependências
+pip install -e ".[dev]"
+
+# O OpenCode detectará automaticamente os arquivos de skill
+# na raiz do repositório.
+```
+
+Após a instalação, os seguintes comandos estarão disponíveis via `aes-game`:
+
+| Comando | Gatilho (trigger) |
+|---------|-------------------|
+| `aes-game init` | `criar jogo godot`, `novo jogo godot`, `aes-game init` |
+| `aes-game brainstorm` | `brainstorm jogo`, `brainstorm conceito`, `aes-game brainstorm` |
+| `aes-game assets` | `descobrir ativos`, `verificar licença ativo`, `aes-game assets` |
+| `aes-game graph` | `validar grafo mermaid`, `gerar grafo`, `aes-game graph` |
+| `aes-game test` | `testar jogo godot`, `validar ux jogo`, `aes-game test` |
+| `aes-game build` | `build jogo godot`, `aes-game build` |
+| `aes-game verify` | `verificar pipeline aes`, `aes-game verify` |
+
+---
+
 ## Uso rápido
 
 ```bash
