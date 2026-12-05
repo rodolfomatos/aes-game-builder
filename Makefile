@@ -25,10 +25,22 @@ setup:
 	@echo "Setting up $(AES_LANGUAGE)..."
 	uv sync 2>/dev/null || pip install -e ".[dev]"
 
-install:
-	@echo "Installing aes-game..."
+install: install-pip install-skill
+	@echo ""
+	@echo "🎉 aes-game fully installed!"
+	@echo "  CLI:    aes-game"
+	@echo "  Skills: ~/.config/opencode/skills/aes-game-builder/"
+	@echo ""
+	@echo "Usage:"
+	@echo "  aes-game init \"My Game\" --genre platformer"
+	@echo "  aes-game brainstorm --concept \"Neon platformer\""
+	@echo "  aes-game graph validate --all --input graphs"
+	@echo "  make check"
+
+install-pip:
+	@echo "📦 Installing Python package..."
 	pip install -e ".[dev]"
-	@echo "✅ aes-game installed. Run: aes-game --help"
+	@echo "✅ aes-game CLI installed"
 
 run:
 	@$(AES_RUN)
