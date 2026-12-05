@@ -34,14 +34,12 @@ def test_assets_verify_full(tmp_path: Path) -> None:
     manifest = tmp_path / "assets" / "manifest.yaml"
     manifest.parent.mkdir(parents=True)
     manifest.write_text(
-        yaml.safe_dump(
-            {
-                "assets": [
-                    {"id": "a1", "license": "CC0", "download_url": "https://example.com/a.png"},
-                    {"id": "a2", "license": "CC-BY", "download_url": "https://example.com/b.png"},
-                ]
-            }
-        ),
+        yaml.safe_dump({
+            "assets": [
+                {"id": "a1", "license": "CC0", "download_url": "https://example.com/a.png"},
+                {"id": "a2", "license": "CC-BY", "download_url": "https://example.com/b.png"},
+            ]
+        }),
         encoding="utf-8",
     )
     runner = CliRunner()
