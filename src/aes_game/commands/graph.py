@@ -242,22 +242,64 @@ def validate(
 def render(
     input_file: Path = typer.Option(..., "--input", "-i", help="Input .mmd file"),
     output: Path = typer.Option(None, "--output", "-o", help="Output image (PNG/SVG)"),
-    format: str = typer.Option("svg", "--format", "-f", help="Output format (svg, png, pdf)"),
+    format: str = typer.Option("svg", "--format", "-f", help="Output format (svg, png)"),
 ) -> None:
-    """Render Mermaid graph to image."""
+    """Render Mermaid graph to image using Playwright."""
+    import asyncio
 
-    console.print(
-        Panel(
-            f"[bold]Input:[/bold] {input_file}\n"
-            f"[bold]Output:[/bold] {output or 'stdout'}\n"
-            f"[bold]Format:[/bold] {format}",
-            title="[green]aes-game graph render[/green]",
-            border_style="green",
-        )
-    )
+    from playwright.async_api import async_playwright
 
-    console.print("[yellow]⚠ Graph rendering not yet implemented[/yellow]")
-    console.print("Will use mermaid-cli or pyppeteer to render .mmd to image")
+    async def _render() -> None:
+        if not input_file.exists():
+            console.print(f"[red]❌ Input file not found: {input_file}[/red]")
+            raise typer.Exit(code=1)
+
+        mmd = input_file.read_text(encoding="utf-8")
+
+        # Basic HTML with mermaid.js
+        html = f"""<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({{ startOnLoad: true, theme: 'default', securityLevel: 'loose' }});
+  </script>
+</head>
+<body>
+  <div class="mermaid">{mmd}</div>
+</body>
+</html>"""
+
+        async with async_playwright() as p:
+            browser = await p.chromium.launch(headless=True)
+            page = await browser.new_page()
+            await page.set_content(html, wait_until="networkidle")
+            # Wait for mermaid to render
+            await page.wait_for_function("() => document.querySelector('.mermaid svg') !== null", timeout=15000)
+            svg = await page.locator(".mermaid svg").inner_html()
+            await browser.close()
+
+        if format.lower() == "svg":
+            out = output or input_file.with_suffix(".svg")
+            out.write_text(f'<svg xmlns="http://www.w3.org/2000/svg">{svg}</svg>', encoding="utf-8")
+            console.print(f"[green]✅ SVG written to {out}[/green]")
+        elif format.lower() == "png":
+            # Re-render to PNG
+            async with async_playwright() as p:
+                browser = await p.chromium.launch(headless=True)
+                page = await browser.new_page()
+                await page.set_content(html, wait_until="networkidle")
+                await page.wait_for_function("() => document.querySelector('.mermaid svg') !== null", timeout=15000)
+                out = output or input_file.with_suffix(".png")
+                await page.locator(".mermaid svg").screenshot(path=str(out))
+                await browser.close()
+            console.print(f"[green]✅ PNG written to {out}[/green]")
+        else:
+            console.print(f"[red]❌ Unsupported format: {format}[/red]")
+            raise typer.Exit(code=1)
+
+    asyncio.run(_render())
 
 
 @app.command()

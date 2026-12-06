@@ -153,7 +153,7 @@ def build(
         console.print(f"      - {name}")
 
     if verify:
-        console.print("\n[dim]Verification skipped (verify command not yet implemented)[/dim]")
+        console.print("\n[dim]Run 'aes-game verify --phase all' for full pipeline verification[/dim]")
 
 
 @app.command()
