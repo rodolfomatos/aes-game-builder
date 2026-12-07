@@ -2,7 +2,7 @@
         docs-check code-check test-check lint-check format-check type-check premise-check \
         graph-check godot-check playwright-check aes-verify asset-verify \
         hostile-lint shadow-count kanban-check diffstory-check \
-        install-hooks install-mcp install-skill uninstall-skill clean
+        install-hooks install-mcp install-skill uninstall-skill configure-tokens clean
 
 AES_LANGUAGE ?= python
 AES_LINT ?= ruff check
@@ -204,9 +204,18 @@ uninstall-skill:
 	@rm -rf ~/.config/opencode/skills/aes-game-builder
 	@echo "✅ AES Game Builder skill removed"
 
-# ============================================================================
-# Clean
-# ============================================================================
+configure-tokens:
+	@echo "🔧 Configuring API tokens for AES Game Builder..."
+	@echo ""
+	@echo "This will create ~/.config/aes-game/config.yaml with your API tokens."
+	@echo "You can also set them via environment variables:"
+	@echo "  AES_GAME_GOOGLE_FONTS_API_KEY=..."
+	@echo "  AES_GAME_FREESOUND_TOKEN=..."
+	@echo ""
+	@$(AES_PYTHON) scripts/configure_tokens.py
+	@echo ""
+	@echo "✅ Token configuration complete!"
+	@echo "Test with: aes-game assets discover --source google-fonts --tags sans-serif --max 1"
 
 clean:
 	@echo "🧹 Cleaning..."

@@ -1,7 +1,6 @@
 """Google Fonts source — API-based downloader."""
 
 import asyncio
-import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -9,6 +8,7 @@ from typing import Any
 import httpx
 from pydantic import HttpUrl
 
+from aes_game.config import get_google_fonts_api_key
 from aes_game.scraping.itch import AssetMetadata
 from aes_game.scraping.license import validate_license
 
@@ -32,9 +32,12 @@ class GoogleFontsSource:
     BASE_URL = "https://www.googleapis.com/webfonts/v1/webfonts"
 
     def __init__(self, api_key: str | None = None) -> None:
-        self.api_key = api_key or os.environ.get("GOOGLE_FONTS_API_KEY")
+        self.api_key = api_key or get_google_fonts_api_key()
         if not self.api_key:
-            raise ValueError("Google Fonts API key required (set GOOGLE_FONTS_API_KEY)")
+            raise ValueError(
+                "Google Fonts API key required (set GOOGLE_FONTS_API_KEY or "
+                "AES_GAME_GOOGLE_FONTS_API_KEY, or configure via `aes-game config`)"
+            )
 
     async def search(
         self,

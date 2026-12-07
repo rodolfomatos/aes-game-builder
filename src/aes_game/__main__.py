@@ -5,7 +5,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.text import Text
 
-from aes_game.commands import assets, brainstorm, build, graph, init, test, verify
+from aes_game.commands import assets, brainstorm, build, config, graph, init, test, verify
 
 app = typer.Typer(
     name="aes-game",
@@ -24,6 +24,7 @@ app.add_typer(graph.app, name="graph")
 app.add_typer(test.app, name="test")
 app.add_typer(build.app, name="build")
 app.add_typer(verify.app, name="verify")
+app.add_typer(config.app, name="config")
 
 
 @app.callback(invoke_without_command=True)
@@ -51,7 +52,7 @@ def main(
         banner.append("  brainstorm  ", style="cyan")
         banner.append("Multi-persona AI brainstorming (8 perspectives)\n")
         banner.append("  assets      ", style="cyan")
-        banner.append("Discover, download, verify free assets from itch.io\n")
+        banner.append("Discover, download, verify free assets from multiple sources\n")
         banner.append("  graph       ", style="cyan")
         banner.append("Generate and validate Mermaid graphs (6 types)\n")
         banner.append("  test        ", style="cyan")
@@ -60,6 +61,8 @@ def main(
         banner.append("Render templates → complete Godot project + exports\n")
         banner.append("  verify      ", style="cyan")
         banner.append("Full AES pipeline verification (5 phases)\n")
+        banner.append("  config      ", style="cyan")
+        banner.append("Manage API tokens and configuration\n")
 
         console.print(Panel(banner, title="[bold]aes-game[/bold]", border_style="green"))
         raise typer.Exit()

@@ -10,10 +10,15 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+from aes_game.config import get_allowed_licenses, get_asset_sources
 from aes_game.scraping.catalog import AssetCatalog
 from aes_game.scraping.fontsquirrel import (
     download_fontsquirrel_font_sync,
     search_fontsquirrel_sync,
+)
+from aes_game.scraping.freesound import (
+    download_freesound_asset_sync,
+    search_freesound_sync,
 )
 from aes_game.scraping.google_fonts import (
     download_google_font_family_sync,
@@ -33,12 +38,22 @@ from aes_game.scraping.opengameart import (
     search_opengameart_sync,
 )
 
-app = typer.Typer(name="assets", help="Discover, download, verify free assets from itch.io")
+app = typer.Typer(name="assets", help="Discover, download, verify free assets from multiple sources")
 console = Console()
 
 
-ALLOWED_LICENSES = ["CC0", "CC-BY", "MIT", "OGA-BY", "OFL-1.1"]
-_ALLOWED_LICENSE_TYPES: set[LicenseType] = {LicenseType(lic.upper()) for lic in ALLOWED_LICENSES}
+def _get_allowed_licenses() -> list[str]:
+    return get_allowed_licenses()
+
+
+def _get_allowed_license_types() -> set[LicenseType]:
+    return {LicenseType(lic.upper()) for lic in _get_allowed_licenses()}
+
+
+def _get_asset_sources() -> list[str]:
+    return get_asset_sources()
+
+
 GODOT_FORMATS = [
     ".png",
     ".jpg",
@@ -139,15 +154,18 @@ def _looks_like_direct_file(url: str) -> bool:
 def discover(
     tags: list[str] = typer.Option(None, "--tags", "-t", help="Search tags (e.g., platformer,pixel-art)"),
     genre: str = typer.Option(None, "--genre", "-g", help="Game genre for tag inference"),
-    licenses: list[str] = typer.Option(ALLOWED_LICENSES, "--licenses", "-l", help="Allowed licenses"),
+    licenses: list[str] = typer.Option(_get_allowed_licenses(), "--licenses", "-l", help="Allowed licenses"),
     formats: list[str] = typer.Option(GODOT_FORMATS, "--formats", "-f", help="Allowed file formats"),
     max_results: int = typer.Option(50, "--max", "-m", help="Maximum results per source"),
     output: Path = typer.Option(Path.cwd() / "assets" / "catalog.db", "--output", "-o", help="Catalog database"),
-    source: str = typer.Option("itch", "--source", "-s", help="Asset source: itch, google-fonts, all"),
+    source: str = typer.Option(
+        "itch", "--source", "-s", help="Asset source: itch, google-fonts, fontsquirrel, freesound, opengameart, all"
+    ),
 ) -> None:
     """Discover free assets from various sources matching criteria."""
 
-    sources = [source] if source != "all" else ["itch", "google-fonts"]
+    available_sources = _get_asset_sources()
+    sources = [source] if source != "all" else available_sources
 
     console.print(
         Panel(
@@ -203,6 +221,15 @@ def discover(
                 )
             except Exception as e:
                 console.print(f"[yellow]⚠ Font Squirrel skipped: {e}[/yellow]")
+                raw_assets = []
+        elif src == "freesound":
+            try:
+                raw_assets = search_freesound_sync(
+                    tags=tags,
+                    max_results=max_results,
+                )
+            except Exception as e:
+                console.print(f"[yellow]⚠ Freesound skipped: {e}[/yellow]")
                 raw_assets = []
         else:
             console.print(f"[yellow]⚠ Unknown source: {src}[/yellow]")
@@ -386,6 +413,38 @@ def download(
                 failed += 1
                 continue
 
+        # 4) Freesound → direct HTTP download (audio)
+        elif entry.get("source") == "freesound.org" or entry.get("source", "").startswith("freesound"):
+            try:
+                saved_paths = download_freesound_asset_sync(
+                    AssetMetadata(
+                        id=asset_id,
+                        title=entry.get("title", ""),
+                        author=entry.get("author", ""),
+                        author_url=entry.get("author_url", ""),
+                        description=entry.get("description", ""),
+                        license=entry.get("license", ""),
+                        tags=entry.get("tags", []),
+                        preview_images=[],
+                        download_url=None,
+                        page_url=entry.get("page_url", ""),
+                        file_formats=entry.get("file_formats", []),
+                        file_size=entry.get("file_size"),
+                        updated=entry.get("updated"),
+                    ),
+                    output_dir / "audio",
+                    resume=resume,
+                )
+            except Exception as exc:  # pragma: no cover - network failure
+                console.print(f"[red]  ✗ {asset_id}: {exc}[/red]")
+                failed += 1
+                continue
+
+            if not saved_paths:
+                console.print(f"[yellow]⚠ {asset_id}: no audio files downloaded[/yellow]")
+                failed += 1
+                continue
+
         # 4) OpenGameArt → direct HTTP download
         elif entry.get("source") == "opengameart.org" or entry.get("source", "").startswith("opengameart"):
             try:
@@ -493,7 +552,7 @@ def verify(
     for entry in assets:
         asset_id = entry.get("id", "unknown")
         license_str = entry.get("license", "Unknown")
-        result = validate_license(license_str, allowed=_ALLOWED_LICENSE_TYPES)
+        result = validate_license(license_str, allowed=_get_allowed_license_types())
 
         if result.allowed:
             compliant += 1
