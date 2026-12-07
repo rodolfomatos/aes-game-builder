@@ -11,6 +11,11 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+from aes_game.llm import (
+    get_llm_client,
+    invoke_persona_llm,
+    parse_llm_result,
+)
 from aes_game.personas.registry import (
     PersonaOutput,
     get_persona,
@@ -87,8 +92,16 @@ def brainstorm(
     output: Path = typer.Option(Path.cwd(), "--output", "-o", help="Output directory"),
     interactive: bool = typer.Option(False, "--interactive", "-i", help="Prompt for concept details"),
     synthesize: bool = typer.Option(True, "--synthesize/--no-synthesize", help="Synthesize cross-persona analysis"),
+    use_llm: bool = typer.Option(False, "--llm/--no-llm", help="Use LLM for personas (requires API key)"),
+    llm_provider: str | None = typer.Option(None, "--llm-provider", help="LLM provider: openai, anthropic, ollama"),
+    llm_model: str | None = typer.Option(None, "--llm-model", help="LLM model name (provider-specific)"),
 ) -> dict[str, PersonaResult]:
-    """Run multi-persona brainstorming on a game concept."""
+    """Run multi-persona brainstorming on a game concept.
+
+    Use --llm to enable LLM-backed personas (requires OPENAI_API_KEY,
+    ANTHROPIC_API_KEY, or Ollama running locally). Falls back to deterministic
+    heuristics if LLM is unavailable or fails.
+    """
 
     if interactive or not concept:
         prompt_data = _prompt_concept(concept, genre, theme, target_age, core_mechanic)
@@ -123,6 +136,21 @@ def brainstorm(
         )
     )
 
+    # Initialise LLM client if requested
+    llm_client = None
+    if use_llm:
+        llm_client = get_llm_client(provider=llm_provider)
+        if llm_client is None:
+            console.print(
+                "[yellow]⚠ No LLM client available (no API key / "
+                "Ollama not running). Falling back to heuristics.[/yellow]"
+            )
+            use_llm = False
+        else:
+            console.print(
+                f"[green]✓[/green] LLM client initialised: {llm_client.provider_name} ({llm_client.default_model})"
+            )
+
     # Run personas in sequence (or could parallelize)
     persona_results: dict[str, PersonaResult] = {}
 
@@ -138,10 +166,27 @@ def brainstorm(
             core_mechanic=prompt_data["core_mechanic"],
         )
 
-        result = asyncio.run(_invoke_persona(persona_name, prompt, persona_def))
+        if use_llm and llm_client is not None:
+            try:
+                llm_result = asyncio.run(invoke_persona_llm(llm_client, persona_name, prompt, persona_def, llm_model))
+                parsed = parse_llm_result(llm_result, persona_name)
+                result = PersonaResult(
+                    persona=persona_name,
+                    insights=parsed["insights"],
+                    graph_fragments=parsed["graph_fragments"],
+                    summary=parsed["summary"],
+                )
+                console.print(f"🧠 {persona_def.display_name} insights collected (LLM: {llm_client.provider_name})")
+            except Exception:
+                console.print(f"[yellow]⚠ LLM failed for {persona_name}, using heuristics[/yellow]")
+                result = asyncio.run(_invoke_persona(persona_name, prompt, persona_def))
+        else:
+            result = asyncio.run(_invoke_persona(persona_name, prompt, persona_def))
+
         persona_results[persona_name] = result
 
-        console.print(f"🧠 {persona_def.display_name} insights collected")
+        if not use_llm or llm_client is None:
+            console.print(f"🧠 {persona_def.display_name} insights collected")
 
     # Synthesize cross-persona analysis
     if synthesize:
