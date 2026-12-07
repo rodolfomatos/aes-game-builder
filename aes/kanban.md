@@ -39,10 +39,12 @@ _(none)_
 - [x] T012 — Catálogo estático de projetos externos + recomendação no brainstorming (fases 1 e 2)
     - Fase 1: catálogo estático YAML com 12 projetos + busca no catálogo
     - Fase 2: busca autônoma no GitHub via API pública quando catálogo não tem match (propostas apenas, sem instalação)
-- [x] T013 — Busca autônoma no GitHub para projetos externos (propostas apenas, sem instalação)
-- [x] T027 — itch.io: licenças reais, manifest e download funcional (fecha T006)
-    - Licença detetada por heurística de texto na página do ativo (`Unknown` quando incerta)
-    - `discover` grava `assets/manifest.yaml`; `download` usa o fluxo real de browser da itch.io
+- [x] T028 — Eliminar todos os placeholders restantes (personas LLM, docs aspiracionais, build variável, parsers)
+    - T028a: limpar TODOs de código (graph/types.py parser, synthesizer fallback, brainstorm TODOs) ✅
+    - T028b: sincronizar ROADMAP.md, DESIGN.md, REQUIREMENTS.md com realidade ✅
+    - T028c: parser de grafo Mermaid mínimo (from_mermaid em types.py) ✅
+    - T028d: build data-driven — templates usam dados dos grafos (mechanic, progression, asset) ✅
+    - T028e: personas com LLM real opcional (flag --llm, fallback heurísticas) — fecha T005 ✅
 
 ---
 

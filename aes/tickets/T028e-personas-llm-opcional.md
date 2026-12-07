@@ -1,6 +1,7 @@
 # T028e — Personas LLM real opcional (flag --llm, fallback heurísticas)
 
-- **Status:** In Progress
+- **Status:** Done
+- **Evidence:** `aes-game brainstorm --llm` sem API key → avisa e usa heurísticas; com chave → usa LLM; falha → fallback silencioso; saída idêntica entre modos
 - **Owner:** agent (opencode/big-pickle)
 - **Date:** 2026-12-07
 - **Mode:** AES-standard

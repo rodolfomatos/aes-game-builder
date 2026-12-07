@@ -1,6 +1,7 @@
 # T028 — Eliminar todos os placeholders restantes (personas LLM, docs aspiracionais, build variável, parsers)
 
-- **Status:** In Progress
+- **Status:** Done
+- **Evidence:** `make check` verde; `graph.render` → SVG/PNG; `build` data-driven (mechanic.core_mechanic); `brainstorm --llm` fallback heurísticas; todos os docs sincronizados
 - **Owner:** agent (opencode/big-pickle)
 - **Date:** 2026-12-07
 - **Mode:** AES-standard
