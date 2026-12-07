@@ -1,5 +1,6 @@
 """Graph type definitions and schemas."""
 
+import re
 from enum import StrEnum
 from typing import Any
 
@@ -71,9 +72,50 @@ class Graph(BaseModel):
 
     @classmethod
     def from_mermaid(cls, graph_type: GraphType, mermaid: str) -> "Graph":
-        """Parse from Mermaid (simplified)."""
-        # This would need a proper parser - placeholder for now
-        return cls(type=graph_type)
+        """Parse from Mermaid — minimal parser for our generated graphs.
+
+        Supports:
+        - `graph TD` / `flowchart TD` headers
+        - Node definitions: `ID[Label]` (on own line)
+        - Edge definitions: `ID --> ID` or `ID -->|label| ID`
+        - Combined node+edge: `ID[Label] --> ID2[Label2]`
+        - Ignores comments (`%%...`) and empty lines
+
+        Does NOT support indentation-based hierarchy (not valid Mermaid).
+        """
+        raw_lines = mermaid.splitlines()
+        lines = []
+        for ln in raw_lines:
+            stripped = ln.strip()
+            if stripped and not stripped.startswith("%%"):
+                lines.append(stripped)
+
+        if not lines or not lines[0].startswith(("graph ", "flowchart ")):
+            raise ValueError("Mermaid must start with 'graph TD' or 'flowchart TD'")
+
+        nodes: dict[str, GraphNode] = {}
+        edges: list[GraphEdge] = []
+
+        # Node pattern: ID[Label]
+        node_re = re.compile(r"(\w+)\[([^\]]+)\]")
+        # Edge pattern: A[Label] --> B[Label]  or  A -->|label| B
+        edge_re = re.compile(r"(\w+)(?:\[[^\]]+\])?\s*-->\s*(?:\|([^|]+)\|\s*)?(\w+)(?:\[[^\]]+\])?")
+
+        for line in lines[1:]:
+            # First, extract all node definitions from the line
+            for nid, label in node_re.findall(line):
+                if nid not in nodes:
+                    nodes[nid] = GraphNode(id=nid, label=label)
+
+            # Then extract all edge definitions from the line
+            for src, label, dst in edge_re.findall(line):
+                if src not in nodes:
+                    nodes[src] = GraphNode(id=src, label=src)
+                if dst not in nodes:
+                    nodes[dst] = GraphNode(id=dst, label=dst)
+                edges.append(GraphEdge(from_id=src, to_id=dst, label=label))
+
+        return cls(type=graph_type, nodes=list(nodes.values()), edges=edges)
 
 
 # Graph-specific schemas

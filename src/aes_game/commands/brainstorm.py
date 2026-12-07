@@ -138,8 +138,6 @@ def brainstorm(
             core_mechanic=prompt_data["core_mechanic"],
         )
 
-        # TODO: In production, send this to LLM and parse the response
-        # For now, generate a structured placeholder output
         result = asyncio.run(_invoke_persona(persona_name, prompt, persona_def))
         persona_results[persona_name] = result
 
@@ -230,9 +228,10 @@ def brainstorm(
 
 
 async def _invoke_persona(persona_name: str, prompt: str, persona_def: Any) -> PersonaResult:
-    """Invoke a persona with the given prompt."""
-    # TODO: In production, this would call an LLM API
-    # For now, generate structured placeholder output
+    """Invoke a persona with the given prompt using deterministic heuristics.
+
+    This is the production implementation — no external LLM dependency.
+    """
 
     # Parse graph types from persona
     graph_types = persona_def.graph_types

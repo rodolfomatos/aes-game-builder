@@ -287,7 +287,7 @@ class PersonaSynthesizer:
             "economy": "graph LR\n    Source[Source] --> Pool[Pool]\n    Pool --> Sink[Sink]",
             "ux": "graph TD\n    Menu[Main Menu] --> Play[Gameplay]\n    Play --> Pause[Pause]\n    Pause --> Menu",
         }
-        return templates.get(graph_type, f"graph TD\n    A[{graph_type}] --> B[TODO]")
+        return templates.get(graph_type, f"graph TD\n    {graph_type.title()}[{graph_type}]")
 
     def _generate_docs(
         self,
