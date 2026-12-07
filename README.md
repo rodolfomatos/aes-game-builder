@@ -14,9 +14,9 @@ CLI tool (`aes-game`) that generates complete, production-ready Godot game proje
 | Infraestrutura AES (kanban, tickets, shadow docs, hooks) | ✅ Feito |
 | Qualidade de código (lint, format, mypy strict, testes) | ✅ `make check` verde |
 | CLI `aes-game` com 7 comandos | ✅ Existe (`init`, `brainstorm`, `assets`, `graph`, `test`, `build`, `verify`) |
-| `brainstorm` (8 personas, síntese, conflitos, 6 graphs) | ✅ Funciona com output de placeholder |
+| `brainstorm` (8 personas, síntese, conflitos, 6 graphs) | ✅ Heurísticas determinísticas (LLM opcional via `--llm`) |
 | `graph validate --all` (6 tipos de grafo Mermaid) | ✅ Funciona |
-| `init` — scaffolding do projeto Godot + estrutura AES | ⚠️ Command existe; geração real ainda em placeholder |
+| `init` — scaffolding do projeto Godot + estrutura AES | ✅ Cria projeto Godot 4.x + estrutura AES completa |
 | `assets` (discover/download/verify itch.io) | ✅ Scraping real + licenças + manifest + download |
 | `build` (render templates → Godot project) | ✅ Renderiza projeto Godot a partir de templates |
 | `test` (Playwright + Godot headless) | ✅ UX FC-1..FC-9; runner Playwright/Godot implementado |
@@ -93,7 +93,7 @@ python -m aes_game --help
 # ou, após instalar:
 aes-game --help
 
-# Brainstorm de um conceito de jogo (usa personas placeholder)
+# Brainstorm de um conceito de jogo (heurísticas determinísticas; LLM opcional via `--llm`)
 python -m aes_game brainstorm --concept "Um platformer 2D de desafio" --output ./meu-jogo
 
 # Validar todos os grafos Mermaid em graphs/
@@ -107,7 +107,7 @@ make check
 
 | Comando | Descrição | Estado |
 |---------|-----------|--------|
-| `aes-game init` | Cria novo projeto Godot com estrutura AES | ⚠️ Esqueleto |
+| `aes-game init` | Cria novo projeto Godot com estrutura AES | ✅ Completo |
 | `aes-game brainstorm` | Brainstorm multi-pessoa (8 perspetivas) | ✅ Heurísticas determinísticas |
 | `aes-game assets` | Descobrir, baixar, verificar ativos da itch.io | ✅ Real (Playwright) |
 | `aes-game graph` | Gerar e validar grafos Mermaid (6 tipos) | ✅ `validate` funcional |
@@ -122,7 +122,7 @@ make check
 Todos os gates locais (`make check`) passam:
 
 ```bash
-make test        # pytest — 18 testes passando (cobertura ~53%)
+make test        # pytest — 241 testes passando (cobertura ~70%)
 make lint        # ruff check — sem erros
 make format-check  # ruff format --check — já formatado
 make type-check  # mypy --strict — 0 erros (23 ficheiros)
