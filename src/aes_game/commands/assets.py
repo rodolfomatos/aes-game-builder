@@ -11,6 +11,10 @@ from rich.panel import Panel
 from rich.table import Table
 
 from aes_game.scraping.catalog import AssetCatalog
+from aes_game.scraping.fontsquirrel import (
+    download_fontsquirrel_font_sync,
+    search_fontsquirrel_sync,
+)
 from aes_game.scraping.google_fonts import (
     download_google_font_family_sync,
     search_google_fonts_sync,
@@ -24,12 +28,16 @@ from aes_game.scraping.license import (
     LicenseType,
     validate_license,
 )
+from aes_game.scraping.opengameart import (
+    download_opengameart_asset_sync,
+    search_opengameart_sync,
+)
 
 app = typer.Typer(name="assets", help="Discover, download, verify free assets from itch.io")
 console = Console()
 
 
-ALLOWED_LICENSES = ["CC0", "CC-BY", "MIT", "OGA-BY"]
+ALLOWED_LICENSES = ["CC0", "CC-BY", "MIT", "OGA-BY", "OFL-1.1"]
 _ALLOWED_LICENSE_TYPES: set[LicenseType] = {LicenseType(lic.upper()) for lic in ALLOWED_LICENSES}
 GODOT_FORMATS = [
     ".png",
@@ -177,6 +185,24 @@ def discover(
                 )
             except ValueError as e:
                 console.print(f"[yellow]⚠ Google Fonts skipped: {e}[/yellow]")
+                raw_assets = []
+        elif src == "opengameart":
+            try:
+                raw_assets = search_opengameart_sync(
+                    tags=tags,
+                    max_results=max_results,
+                )
+            except Exception as e:
+                console.print(f"[yellow]⚠ OpenGameArt skipped: {e}[/yellow]")
+                raw_assets = []
+        elif src == "fontsquirrel":
+            try:
+                raw_assets = search_fontsquirrel_sync(
+                    tags=tags,
+                    max_results=max_results,
+                )
+            except Exception as e:
+                console.print(f"[yellow]⚠ Font Squirrel skipped: {e}[/yellow]")
                 raw_assets = []
         else:
             console.print(f"[yellow]⚠ Unknown source: {src}[/yellow]")
@@ -328,7 +354,71 @@ def download(
                 failed += 1
                 continue
 
-        # 3) No direct URL → drive the real itch.io browser download flow.
+        # 3) Font Squirrel → direct HTTP download (fonts)
+        elif entry.get("source") == "fontsquirrel.com" or entry.get("source", "").startswith("fontsquirrel"):
+            try:
+                saved_paths = download_fontsquirrel_font_sync(
+                    AssetMetadata(
+                        id=asset_id,
+                        title=entry.get("title", ""),
+                        author=entry.get("author", ""),
+                        author_url=entry.get("author_url", ""),
+                        description=entry.get("description", ""),
+                        license=entry.get("license", ""),
+                        tags=entry.get("tags", []),
+                        preview_images=[],
+                        download_url=None,
+                        page_url=entry.get("page_url", ""),
+                        file_formats=entry.get("file_formats", []),
+                        file_size=entry.get("file_size"),
+                        updated=entry.get("updated"),
+                    ),
+                    output_dir / "fonts",
+                    resume=resume,
+                )
+            except Exception as exc:  # pragma: no cover - network failure
+                console.print(f"[red]  ✗ {asset_id}: {exc}[/red]")
+                failed += 1
+                continue
+
+            if not saved_paths:
+                console.print(f"[yellow]⚠ {asset_id}: no font files downloaded[/yellow]")
+                failed += 1
+                continue
+
+        # 4) OpenGameArt → direct HTTP download
+        elif entry.get("source") == "opengameart.org" or entry.get("source", "").startswith("opengameart"):
+            try:
+                saved_paths = download_opengameart_asset_sync(
+                    AssetMetadata(
+                        id=asset_id,
+                        title=entry.get("title", ""),
+                        author=entry.get("author", ""),
+                        author_url=entry.get("author_url", ""),
+                        description=entry.get("description", ""),
+                        license=entry.get("license", ""),
+                        tags=entry.get("tags", []),
+                        preview_images=[],
+                        download_url=None,
+                        page_url=entry.get("page_url", ""),
+                        file_formats=entry.get("file_formats", []),
+                        file_size=entry.get("file_size"),
+                        updated=entry.get("updated"),
+                    ),
+                    output_dir / "packages",
+                    resume=resume,
+                )
+            except Exception as exc:  # pragma: no cover - network failure
+                console.print(f"[red]  ✗ {asset_id}: {exc}[/red]")
+                failed += 1
+                continue
+
+            if not saved_paths:
+                console.print(f"[yellow]⚠ {asset_id}: no files downloaded[/yellow]")
+                failed += 1
+                continue
+
+        # 4) No direct URL → drive the real itch.io browser download flow.
         elif page_url:
             try:
                 saved_paths = download_itch_asset_sync(

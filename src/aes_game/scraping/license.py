@@ -11,6 +11,7 @@ class LicenseType(StrEnum):
     CC_BY_SA = "CC-BY-SA"
     MIT = "MIT"
     OGA_BY = "OGA-BY"
+    OFL = "OFL-1.1"
     GPL = "GPL"
     UNKNOWN = "UNKNOWN"
 
@@ -63,6 +64,13 @@ LICENSE_INFO: dict[LicenseType, LicenseInfo] = {
         "share_alike": False,
         "description": "OpenGameArt variant of CC-BY",
     },
+    LicenseType.OFL: {
+        "commercial": True,
+        "modify": True,
+        "attribution": True,
+        "share_alike": False,
+        "description": "SIL Open Font License 1.1 - fonts only",
+    },
     LicenseType.GPL: {
         "commercial": True,
         "modify": True,
@@ -86,6 +94,7 @@ DEFAULT_ALLOWED = {
     LicenseType.CC_BY,
     LicenseType.MIT,
     LicenseType.OGA_BY,
+    LicenseType.OFL,
 }
 
 
@@ -157,6 +166,8 @@ class LicenseValidator:
             return LicenseType.MIT
         if "OGA" in license_str:
             return LicenseType.OGA_BY
+        if "OFL" in license_str or "OPEN FONT LICENSE" in license_str or "SIL OPEN FONT" in license_str:
+            return LicenseType.OFL
         if "GPL" in license_str:
             return LicenseType.GPL
 
