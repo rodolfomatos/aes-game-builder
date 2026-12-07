@@ -24,7 +24,8 @@ def test_assets_discover_empty(tmp_path: Path) -> None:
             ["discover", "--tags", "platformer", "--output", str(catalog)],
         )
         assert result.exit_code == 0
-        assert "0 raw asset(s) found" in result.output
+        assert "0 total license-compliant" in result.output
+        assert "0 total rejected" in result.output
     finally:
         assets_mod.search_itch_assets_sync = original
 

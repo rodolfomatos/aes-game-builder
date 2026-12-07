@@ -96,7 +96,8 @@ def test_discover_writes_manifest(monkeypatch, tmp_path: Path) -> None:
     )
 
     assert result.exit_code == 0, result.output
-    assert "1 license-compliant" in result.output
+    assert "1 total license-compliant" in result.output
+    assert "itch: 1 compliant, 0 rejected" in result.output
 
     manifest = tmp_path / "assets" / "manifest.yaml"
     assert manifest.exists()
@@ -123,7 +124,8 @@ def test_discover_does_not_write_noncompliant(monkeypatch, tmp_path: Path) -> No
     )
 
     assert result.exit_code == 0, result.output
-    assert "0 license-compliant" in result.output
+    assert "0 total license-compliant" in result.output
+    assert "itch: 0 compliant, 1 rejected" in result.output
 
     manifest = tmp_path / "assets" / "manifest.yaml"
     text = manifest.read_text(encoding="utf-8")

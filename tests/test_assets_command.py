@@ -47,8 +47,9 @@ def test_discover_no_assets(monkeypatch, tmp_path: Path) -> None:
     )
 
     assert result.exit_code == 0, result.output
-    assert "0 raw asset(s) found" in result.output
-    assert "0 license-compliant" in result.output
+    assert "0 total license-compliant" in result.output
+    assert "0 total rejected" in result.output
+    assert "itch: 0 compliant, 0 rejected" in result.output
 
 
 def test_verify_no_manifest(tmp_path: Path) -> None:

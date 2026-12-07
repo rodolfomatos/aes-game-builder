@@ -11,6 +11,10 @@ from rich.panel import Panel
 from rich.table import Table
 
 from aes_game.scraping.catalog import AssetCatalog
+from aes_game.scraping.google_fonts import (
+    download_google_font_family_sync,
+    search_google_fonts_sync,
+)
 from aes_game.scraping.itch import (
     AssetMetadata,
     download_itch_asset_sync,
@@ -61,6 +65,24 @@ def _subdir_for_format(file_format: str) -> str:
 
 def _asset_to_manifest_entry(asset: AssetMetadata) -> dict[str, Any]:
     """Serialise an asset into a manifest entry, preserving attribution."""
+    # Determine source from page_url
+    page_url = str(asset.page_url)
+    source = "unknown"
+    if "itch.io" in page_url:
+        source = "itch.io"
+    elif "fonts.google.com" in page_url or "fonts.gstatic.com" in page_url:
+        source = "google-fonts"
+    elif "kenney.nl" in page_url:
+        source = "kenney.nl"
+    elif "opengameart.org" in page_url:
+        source = "opengameart.org"
+    elif "fontsquirrel.com" in page_url:
+        source = "fontsquirrel.com"
+    elif "freesound.org" in page_url:
+        source = "freesound.org"
+    elif "sketchfab.com" in page_url:
+        source = "sketchfab.com"
+
     return {
         "id": asset.id,
         "title": asset.title,
@@ -73,6 +95,7 @@ def _asset_to_manifest_entry(asset: AssetMetadata) -> dict[str, Any]:
         "file_formats": list(asset.file_formats),
         "file_size": asset.file_size,
         "updated": asset.updated,
+        "source": source,
     }
 
 
@@ -110,17 +133,21 @@ def discover(
     genre: str = typer.Option(None, "--genre", "-g", help="Game genre for tag inference"),
     licenses: list[str] = typer.Option(ALLOWED_LICENSES, "--licenses", "-l", help="Allowed licenses"),
     formats: list[str] = typer.Option(GODOT_FORMATS, "--formats", "-f", help="Allowed file formats"),
-    max_results: int = typer.Option(50, "--max", "-m", help="Maximum results"),
+    max_results: int = typer.Option(50, "--max", "-m", help="Maximum results per source"),
     output: Path = typer.Option(Path.cwd() / "assets" / "catalog.db", "--output", "-o", help="Catalog database"),
+    source: str = typer.Option("itch", "--source", "-s", help="Asset source: itch, google-fonts, all"),
 ) -> None:
-    """Discover free assets on itch.io matching criteria."""
+    """Discover free assets from various sources matching criteria."""
+
+    sources = [source] if source != "all" else ["itch", "google-fonts"]
 
     console.print(
         Panel(
             f"[bold]Tags:[/bold] {tags or 'inferred from genre'}\n"
             f"[bold]Licenses:[/bold] {', '.join(licenses)}\n"
             f"[bold]Formats:[/bold] {', '.join(formats[:5])}...\n"
-            f"[bold]Max results:[/bold] {max_results}\n"
+            f"[bold]Max results:[/bold] {max_results} per source\n"
+            f"[bold]Sources:[/bold] {', '.join(sources)}\n"
             f"[bold]Output:[/bold] {output}",
             title="[green]aes-game assets discover[/green]",
             border_style="green",
@@ -130,42 +157,60 @@ def discover(
     output.parent.mkdir(parents=True, exist_ok=True)
     catalog = AssetCatalog(output)
 
-    # Discover via itch.io scraper. Ask for all verified candidates (no
-    # license filter here) so the report can show found vs. rejected counts.
-    raw_assets = search_itch_assets_sync(
-        tags=tags,
-        genre=genre,
-        licenses=None,
-        max_results=max_results,
-    )
+    all_compliant: list[AssetMetadata] = []
+    all_rejected: list[AssetMetadata] = []
 
-    # Filter by allowed licenses (defence in depth; scraper already filters).
-    allowed = {lic.upper() for lic in licenses}
-    compliant: list[AssetMetadata] = []
-    rejected: list[AssetMetadata] = []
-    for asset in raw_assets:
-        result = validate_license(asset.license)
-        if result.allowed and asset.license.upper() in allowed:
-            compliant.append(asset)
+    for src in sources:
+        if src == "itch":
+            raw_assets = search_itch_assets_sync(
+                tags=tags,
+                genre=genre,
+                licenses=None,
+                max_results=max_results,
+            )
+        elif src == "google-fonts":
+            try:
+                raw_assets = search_google_fonts_sync(
+                    query=tags[0] if tags else None,
+                    category=genre,
+                    max_results=max_results,
+                )
+            except ValueError as e:
+                console.print(f"[yellow]⚠ Google Fonts skipped: {e}[/yellow]")
+                raw_assets = []
         else:
-            rejected.append(asset)
+            console.print(f"[yellow]⚠ Unknown source: {src}[/yellow]")
+            continue
 
-    # Store in catalog
-    stored = 0
-    for asset in compliant:
-        try:
-            catalog.add_asset(asset)
-            stored += 1
-        except Exception as exc:  # pragma: no cover - catalog write failure
-            console.print(f"[red]❌ Failed to store {asset.id}: {exc}[/red]")
+        # Filter by allowed licenses
+        allowed = {lic.upper() for lic in licenses}
+        compliant: list[AssetMetadata] = []
+        rejected: list[AssetMetadata] = []
+        for asset in raw_assets:
+            result = validate_license(asset.license)
+            if result.allowed and asset.license.upper() in allowed:
+                compliant.append(asset)
+            else:
+                rejected.append(asset)
+
+        console.print(f"  [cyan]{src}[/cyan]: {len(compliant)} compliant, {len(rejected)} rejected")
+
+        for asset in compliant:
+            try:
+                catalog.add_asset(asset)
+            except Exception as exc:
+                console.print(f"[red]❌ Failed to store {asset.id}: {exc}[/red]")
+
+        all_compliant.extend(compliant)
+        all_rejected.extend(rejected)
 
     # Write the manifest consumed by `assets download` and `assets verify`.
     manifest_path = _manifest_path_for(output)
     manifest_data = {
         "schema": "aes/assets-v1",
-        "source": "itch.io",
+        "source": "+".join(sources),
         "generated_at": datetime.now(UTC).isoformat(),
-        "assets": [_asset_to_manifest_entry(asset) for asset in compliant],
+        "assets": [_asset_to_manifest_entry(asset) for asset in all_compliant],
     }
     manifest_path.write_text(
         yaml.safe_dump(manifest_data, sort_keys=False, allow_unicode=True),
@@ -173,9 +218,8 @@ def discover(
     )
 
     console.print("\n[green]✓ Discovery complete![/green]")
-    console.print(f"   - {len(raw_assets)} raw asset(s) found")
-    console.print(f"   - {len(compliant)} license-compliant (stored in catalog)")
-    console.print(f"   - {len(rejected)} rejected (license not allowed)")
+    console.print(f"   - {len(all_compliant)} total license-compliant (stored in catalog)")
+    console.print(f"   - {len(all_rejected)} total rejected (license not allowed)")
     console.print(f"   - Catalog: {output}")
     console.print(f"   - Manifest: {manifest_path}")
 
@@ -251,7 +295,40 @@ def download(
                 failed += 1
                 continue
 
-        # 2) No direct URL → drive the real itch.io browser download flow.
+        # 2) Google Fonts → download family via API
+        elif entry.get("source") == "google-fonts" or entry.get("source", "").startswith("google-fonts"):
+            try:
+                saved_paths = download_google_font_family_sync(
+                    # Create minimal AssetMetadata for download
+                    AssetMetadata(
+                        id=asset_id,
+                        title=entry.get("title", ""),
+                        author=entry.get("author", ""),
+                        author_url=entry.get("author_url", ""),
+                        description=entry.get("description", ""),
+                        license=entry.get("license", ""),
+                        tags=entry.get("tags", []),
+                        preview_images=[],
+                        download_url=None,
+                        page_url=entry.get("page_url", ""),
+                        file_formats=entry.get("file_formats", []),
+                        file_size=entry.get("file_size"),
+                        updated=entry.get("updated"),
+                    ),
+                    output_dir / "fonts",
+                    variants=None,  # download all variants
+                )
+            except Exception as exc:  # pragma: no cover - network failure
+                console.print(f"[red]  ✗ {asset_id}: {exc}[/red]")
+                failed += 1
+                continue
+
+            if not saved_paths:
+                console.print(f"[yellow]⚠ {asset_id}: no font files downloaded[/yellow]")
+                failed += 1
+                continue
+
+        # 3) No direct URL → drive the real itch.io browser download flow.
         elif page_url:
             try:
                 saved_paths = download_itch_asset_sync(
