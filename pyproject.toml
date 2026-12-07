@@ -54,6 +54,9 @@ markers = [
 line-length = 120
 target-version = "py311"
 preview = true
+exclude = [
+    "src/aes_game/templates/",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "DTZ", "T20", "PTH"]

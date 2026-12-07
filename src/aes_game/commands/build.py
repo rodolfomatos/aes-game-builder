@@ -10,6 +10,8 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+from aes_game.graph.types import Graph, GraphType
+
 app = typer.Typer(name="build", help="Render templates → complete Godot project + exports")
 console = Console()
 
@@ -42,6 +44,107 @@ def _load_assets_manifest(manifest_path: Path) -> dict[str, Any]:
     with manifest_path.open(encoding="utf-8") as f:
         data = yaml.safe_load(f)
     return data if isinstance(data, dict) else {}
+
+
+def _parse_mechanic_graph(graphs: dict[str, str]) -> dict[str, Any]:
+    """Extract structured data from the mechanic graph for templates."""
+    mechanic_mmd = graphs.get("mechanic", "")
+    if not mechanic_mmd:
+        return {"core_mechanic": "Jump", "mechanics": [], "dependencies": []}
+
+    try:
+        g = Graph.from_mermaid(GraphType.MECHANIC, mechanic_mmd)
+    except Exception:
+        return {"core_mechanic": "Jump", "mechanics": [], "dependencies": []}
+
+    # Find root node (no incoming edges) — assume it's the core mechanic
+    has_incoming = {e.to_id for e in g.edges}
+    root_nodes = [n for n in g.nodes if n.id not in has_incoming]
+    core = root_nodes[0] if root_nodes else (g.nodes[0] if g.nodes else None)
+    core_name = core.label if core else "Jump"
+
+    # Build mechanics list with their dependencies
+    mechanics = []
+    for node in g.nodes:
+        if node.id == (core.id if core else None):
+            continue
+        # Find dependencies (incoming edges)
+        deps = [e.from_id for e in g.edges if e.to_id == node.id]
+        dep_labels = [next((n.label for n in g.nodes if n.id == d), d) for d in deps]
+        mechanics.append({
+            "id": node.id,
+            "name": node.label,
+            "type": "composite",
+            "requires": dep_labels,
+            "implements": [],
+        })
+
+    # Dependencies as pairs for template convenience
+    dependencies = [{"from": e.from_id, "to": e.to_id, "label": e.label} for e in g.edges]
+
+    return {
+        "core_mechanic": core_name,
+        "core_id": core.id if core else "Core",
+        "mechanics": mechanics,
+        "dependencies": dependencies,
+    }
+
+
+def _parse_progression_graph(graphs: dict[str, str]) -> dict[str, Any]:
+    """Extract structured data from the progression graph."""
+    prog_mmd = graphs.get("progression", "")
+    if not prog_mmd:
+        return {"levels": []}
+
+    try:
+        g = Graph.from_mermaid(GraphType.PROGRESSION, prog_mmd)
+    except Exception:
+        return {"levels": []}
+
+    has_incoming = {e.to_id for e in g.edges}
+    start_nodes = [n for n in g.nodes if n.id not in has_incoming]
+    start = start_nodes[0] if start_nodes else None
+
+    # Build level list in order
+    levels = []
+    current = start
+    visited = set()
+    while current and current.id not in visited:
+        visited.add(current.id)
+        levels.append({
+            "id": current.id,
+            "name": current.label,
+        })
+        # Find next level
+        next_edge = next((e for e in g.edges if e.from_id == current.id and e.label in ("complete", "win")), None)
+        if next_edge:
+            current = next((n for n in g.nodes if n.id == next_edge.to_id), None)
+        else:
+            break
+
+    return {"levels": levels}
+
+
+def _parse_asset_graph(graphs: dict[str, str], manifest: dict[str, Any]) -> dict[str, Any]:
+    """Extract structured data from the asset graph + manifest."""
+    assets_list = manifest.get("assets", [])
+    return {
+        "sprites": [
+            a
+            for a in assets_list
+            if any(f in str(a.get("file_formats", "")).lower() for f in [".png", ".jpg", ".webp"])
+        ],
+        "audio": [
+            a for a in assets_list if any(f in str(a.get("file_formats", "")).lower() for f in [".ogg", ".wav", ".mp3"])
+        ],
+        "fonts": [a for a in assets_list if any(f in str(a.get("file_formats", "")).lower() for f in [".ttf", ".otf"])],
+        "other": [a for a in assets_list if a not in []],
+        "attributions": [
+            {"id": a.get("id"), "author": a.get("author"), "license": a.get("license"), "url": a.get("page_url")}
+            for a in assets_list
+            if a.get("license") in ("CC-BY", "OGA-BY", "MIT")
+        ],
+    }
 
 
 def _render_templates(
@@ -129,10 +232,19 @@ def build(
 
     # 4. Render templates
     templates_dir = Path(__file__).parent.parent / "templates" / "godot"
+
+    # Parse graphs into structured data for templates
+    mechanic_data = _parse_mechanic_graph(graphs)
+    progression_data = _parse_progression_graph(graphs)
+    asset_data = _parse_asset_graph(graphs, assets)
+
     context: dict[str, Any] = {
         "game_name": project.name,
         "graphs": graphs,
         "assets": assets,
+        "mechanic": mechanic_data,
+        "progression": progression_data,
+        "asset_pipeline": asset_data,
         "input_actions": [
             {"name": "ui_left", "key": "Left"},
             {"name": "ui_right", "key": "Right"},
@@ -186,12 +298,20 @@ def render_templates(
 
     assets = _load_assets_manifest(assets_manifest)
 
+    # Parse graphs into structured data for templates
+    mechanic_data = _parse_mechanic_graph(graphs)
+    progression_data = _parse_progression_graph(graphs)
+    asset_data = _parse_asset_graph(graphs, assets)
+
     templates_dir = Path(__file__).parent.parent / "templates" / "godot"
     output_dir = project / "build"
     context: dict[str, Any] = {
         "game_name": project.name,
         "graphs": graphs,
         "assets": assets,
+        "mechanic": mechanic_data,
+        "progression": progression_data,
+        "asset_pipeline": asset_data,
         "input_actions": [
             {"name": "ui_left", "key": "Left"},
             {"name": "ui_right", "key": "Right"},
