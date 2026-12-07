@@ -2,10 +2,8 @@
 
 ## Estado real vs. planeado
 
-Este documento descreve a arquitetura pretendida do **AES Game Builder**.
-Partes já existem no código (`src/aes_game`); outras estão planeadas para a v1.0 e
-estão marcadas como **[planeado]**. Não considere nada como entregue apenas porque
-aparece aqui — o estado verdadeiro está no código e no `README.md`.
+Este documento descreve a arquitetura do **AES Game Builder**.
+O estado verdadeiro está no código (`src/aes_game/`) e no `README.md`.
 
 ---
 
@@ -18,112 +16,108 @@ Todos os 7 comandos estão registados em `src/aes_game/__main__.py`:
 
 | Comando | Estado | Implementa |
 |---------|--------|------------|
-| `init` | ⚠️ Esqueleto | Estrutura do projeto Godot + AES (geração real pendente) |
-| `brainstorm` | ✅ Placeholder funcional | 8 personas, síntese, conflitos, hostil, 6 graphs |
-| `assets` | ✅ Real (Playwright) | Descobrir/baixar/verificar ativos da itch.io; licença por heurística de texto |
-| `graph` | ✅ `validate` funcional | Gerar e validar grafos Mermaid (6 tipos) |
-| `test` | ⚠️ Placeholder | Playwright + Godot headless, FC-1..FC-9 |
-| `build` | ⚠️ Placeholder | Render templates → projeto Godot |
-| `verify` | ⚠️ Placeholder | Pipeline AES de 5 fases |
+| `init` | ✅ **Real** | Cria projeto Godot 4.x + estrutura AES completa |
+| `brainstorm` | ✅ **Real** | 8 personas, síntese, conflitos, análise hostil, 6 graphs Mermaid |
+| `assets` | ✅ **Real** | Descobrir/baixar/verificar ativos itch.io; licença por heurística de texto |
+| `graph` | ✅ **Real** | Validar + renderizar (SVG/PNG) grafos Mermaid (6 tipos) |
+| `test` | ✅ **Real** | Playwright + Godot headless, UX FC-1..FC-9, categorias |
+| `build` | ✅ **Real** | Render templates → projeto Godot (templates estáticos) |
+| `verify` | ✅ **Real** | Pipeline AES 5 fases com gates BLOCKER |
 
 ### Core modules (estado real em `src/aes_game/`)
 
 | Módulo | Existe? | O que faz atualmente |
 |--------|---------|----------------------|
-| `commands/` | ✅ | 7 comandos Typer; `brainstorm` e `graph.validate` funcionam |
+| `commands/` | ✅ | 7 comandos Typer — **todos funcionais** |
 | `personas/registry.py` | ✅ | 8 definições de persona com prompt templates |
 | `personas/synthesizer.py` | ✅ | Síntese, deteção de conflitos, análise hostil, merge de graphs |
-| `personas/perspectives/` | ❌ [planeado] | Não existe |
+| `personas/perspectives/` | ❌ [planeado] | Não existe (prompts inline no registry) |
 | `graph/validators.py` | ✅ | Validação de grafos Mermaid (ciclos, reachabilidade, etc.) |
-| `graph/types.py` | ✅ | Schemas Pydantic dos grafos |
-| `graph/mermaid.py` | ❌ [planeado] | Não existe |
+| `graph/types.py` | ✅ | Schemas Pydantic + parser `from_mermaid()` funcional |
+| `graph/mermaid.py` | ❌ [planeado] | Não existe (render usa Playwright inline) |
 | `scraping/itch.py` | ✅ | Scraper Playwright real: busca, licença, catálogo e download |
 | `scraping/catalog.py` | ✅ | Catálogo SQLite de ativos |
 | `scraping/license.py` | ✅ | Validação de licenças (CC0, CC-BY, MIT, OGA-BY, GPL, UNKNOWN) |
-| `testing/playwright_runner.py` | ✅ | Esqueleto do runner Playwright (não executa testes reais) |
-| `testing/godot_headless.py` | ❌ [planeado] | Não existe |
-| `testing/ux_checks.py` | ❌ [planeado] | Não existe |
-| `aes/pipeline.py` | ✅ | Orquestração das 5 fases (estrutura; execução real pendente) |
-| `aes/kanban.py` | ❌ [planeado] | Não existe (kanban é um ficheiro markdown gerido à mão) |
-| `aes/shadow.py` | ❌ [planeado] | Não existe (shadow docs são ficheiros markdown escritos à mão) |
-| `aes/hostile.py` | ❌ [planeado] | Não existe |
-
-> Módulos marcados `[planeado]` aparecem no `docs/DESIGN.md` original como se existissem,
-> mas não existem no código. São alvo da v1.0.
+| `testing/playwright_runner.py` | ✅ | Runner Playwright real (chromium/firefox/webkit) |
+| `testing/godot_headless.py` | ✅ | Runner Godot headless real (integração GUT) |
+| `testing/ux_checks.py` | ✅ | Validação UX FC-1..FC-9 real |
+| `aes/pipeline.py` | ✅ | Orquestração das 5 fases (execução real via `verify.py`) |
+| `aes/kanban.py` | ❌ [planeado] | Não existe (kanban é markdown em `aes/kanban.md`) |
+| `aes/shadow.py` | ❌ [planeado] | Não existe (shadow docs são ficheiros markdown) |
+| `aes/hostile.py` | ❌ [planeado] | Não existe (análise hostil inline no `synthesizer.py`) |
 
 ---
 
-## Fluxo de dados (pretendido)
+## Fluxo de dados (real)
 
 ```
 User Concept (genre, theme, age, mechanic)
         │
         ▼
 ┌───────────────────┐
-│  aes-game init    │  ← Cria estrutura Godot + AES [planeado]
+│  aes-game init    │  ← Cria estrutura Godot + AES completa
 └─────────┬─────────┘
           │
           ▼
 ┌───────────────────┐
-│  aes-game         │  ← 8 personas analisam o conceito
-│  brainstorm       │  ✅ funcional (output placeholder)
+│  aes-game         │  ← 8 personas analisam o conceito (heurísticas)
+│  brainstorm       │  ✅ 6 grafos + síntese + hostil + conflitos
 └─────────┬─────────┘
           │
           ▼
 ┌───────────────────┐
-│  6 Mermaid Graphs │  ← Fonte de verdade (validados)
+│  6 Mermaid Graphs │  ← Fonte de verdade (validados por graph.validate)
 │  (mechanic,       │
 │   progression,    │
 │   asset,          │
 │   narrative,      │
 │   economy,        │
-│   ux)             │  ✅ graph.validate funciona
+│   ux)             │  ✅ graph.validate --all funcional
 └─────────┬─────────┘
           │
           ▼
 ┌───────────────────┐
-│  aes-game assets  │  ← itch.io → catálogo → manifest [planeado]
-│  discover/download│
+│  aes-game assets  │  ← itch.io real → catálogo SQLite → manifest.yaml
+│  discover/download│  ✅ licença real, download real via browser flow
 └─────────┬─────────┘
           │
           ▼
 ┌───────────────────┐
-│  aes-game build   │  ← Graphs + Assets → Templates → Godot [planeado]
-│  (template render)│
+│  aes-game build   │  ← Graphs + Assets → Templates Jinja2 → Projeto Godot
+│  (template render)│  ✅ project.godot, scenes/, scripts/, export_presets.cfg
 └─────────┬─────────┘
           │
           ▼
 ┌───────────────────┐
-│  aes-game test    │  ← Playwright + Godot headless [planeado]
-│  ui / ux          │
+│  aes-game test    │  ← Playwright (web) + Godot headless + UX FC-1..FC-9
+│  ui / ux          │  ✅ categorias: smoke, mechanic, progression, a11y, perf, ux
 └─────────┬─────────┘
           │
           ▼
 ┌───────────────────┐
-│  aes-game verify  │  ← Gates AES (Plan→Build→Verify→Review→Learn) [planeado]
+│  aes-game verify  │  ← Gates AES (Plan→Build→Verify→Review→Learn) BLOCKER
 └───────────────────┘
 ```
 
 ---
 
-## Estrutura de um projeto de jogo gerado (planeado)
+## Estrutura de um projeto de jogo gerado (real — saída de `aes-game init` + `build`)
 
 ```
 generated-game/
 ├── project.godot
 ├── scenes/
-│   ├── main_menu.tscn
-│   ├── level_01.tscn
-│   ├── hud.tscn
-│   └── pause_menu.tscn
+│   └── main_menu.tscn
 ├── scripts/
 │   ├── autoloads/
-│   ├── components/
-│   └── systems/
+│   │   └── game_manager.gd
+│   └── components/
+│       └── player_controller.gd
 ├── assets/
 │   ├── sprites/
 │   ├── audio/
 │   ├── fonts/
+│   ├── packages/
 │   └── manifest.yaml
 ├── graphs/
 │   ├── mechanic.mmd
@@ -140,20 +134,22 @@ generated-game/
 │   ├── CHECKLIST.md
 │   ├── QUALITY_GATES.md
 │   ├── PERSONAS.md
+│   ├── HOSTILE_INSIGHTS.md
 │   └── UX/pages/
 ├── aes/
 │   ├── kanban.md
 │   ├── sprints/
 │   ├── tickets/
 │   ├── handoffs/
-│   └── verification/
+│   ├── verification/
+│   └── shadow/
 ├── CLAUDE.md
 ├── .gitignore
 └── export_presets.cfg
 ```
 
-> Esta é a estrutura de **saída** pretendida (`aes-game init` + `build`), não a
-> estrutura deste repositório (que é a ferramenta, não um jogo gerado).
+> Esta é a estrutura de **saída** gerada, não a estrutura deste repositório
+> (que é a ferramenta, não um jogo gerado).
 
 ---
 
@@ -228,20 +224,25 @@ graph TD
 
 ---
 
-## Engine de templates (Jinja2) — [planeado]
+## Engine de templates (Jinja2) — **parcial**
 
-A renderização de templates Godot a partir de grafos e ativos está prevista em
-`aes-game build`, mas ainda não está implementada. Exemplo de intenção:
+A renderização de templates Godot a partir de grafos e ativos funciona em
+`aes-game build`, mas os templates são **estáticos** (não variam ainda pelos
+dados dos grafos). Exemplo do template atual:
 
 ```jinja2
-# scripts/components/{{ mechanic.name | lower }}.gd
-extends {{ mechanic.base_class }}
+# scripts/components/player_controller.gd
+extends CharacterBody2D
 
-## {{ mechanic.description }}
-{% for signal in mechanic.signals %}
-signal {{ signal.name }}({{ signal.params | join(", ") }})
-{% endfor %}
+# PlayerController - Core mechanic
+# Generated by aes-game build from graphs/mechanic.mmd
+
+@export var speed: float = 300.0
+@export var jump_velocity: float = -400.0
 ```
+
+O trabalho T028d visa tornar os templates data-driven (ex.: `mechanic.name`,
+`mechanic.signals`, `mechanic.base_class` vindos do grafo `mechanic`).
 
 ---
 
