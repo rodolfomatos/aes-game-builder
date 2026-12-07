@@ -26,10 +26,10 @@ Cada fonte: busca por tags, filtro de licença, download organizado em `assets/s
 - **Sketchfab:** alto — API key, download .glb requer conta, rate limit, modelos 3D
 
 ## Phase 2 — Plan (sequencial, um ticket por fonte)
-1. **T029a** — Kenney.nl (mais simples, valida arquitetura multi-fonte)
-2. **T029b** — Google Fonts (API oficial, trivial)
-3. **T029c** — OpenGameArt (HTML, médio)
-4. **T029d** — Font Squirrel (HTML, licença variável)
+1. **T029a** — Kenney.nl (manual only — no direct download URLs) ❌
+2. **T029b** — Google Fonts (API) ✅
+3. **T029c** — OpenGameArt (manual only — anti-bot, changed URLs) ❌
+4. **T029d** — Font Squirrel (Playwright scraper) ✅
 5. **T029e** — Freesound (OAuth, API)
 6. **T029f** — Sketchfab (API, 3D)
 
@@ -42,10 +42,10 @@ Arquitetura comum:
 - Manifest único `assets/manifest.yaml` agrega todas as fontes
 
 ## Acceptance Criteria (global)
-- [ ] `aes-game assets discover --source kenney --tags platformer` → assets Kenney
-- [ ] `aes-game assets discover --source google-fonts --tags sans-serif` → fontes Google
-- [ ] `aes-game assets discover --source opengameart --tags rpg` → assets OGA
-- [ ] `aes-game assets discover --source fontsquirrel --tags pixel` → fontes Font Squirrel
+- [ ] `aes-game assets discover --source kenney --tags platformer` → assets Kenney (MANUAL ONLY)
+- [x] `aes-game assets discover --source google-fonts --tags sans-serif` → fontes Google
+- [ ] `aes-game assets discover --source opengameart --tags rpg` → assets OGA (MANUAL ONLY)
+- [x] `aes-game assets discover --source fontsquirrel --tags pixel` → fontes Font Squirrel
 - [ ] `aes-game assets discover --source freesound --tags jump` → áudio Freesound (requer API key)
 - [ ] `aes-game assets discover --source sketchfab --tags chess` → modelos Sketchfab (requer API key)
 - [ ] `aes-game assets download` baixa de todas as fontes para subdirs corretos
