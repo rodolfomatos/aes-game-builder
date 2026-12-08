@@ -37,6 +37,10 @@ from aes_game.scraping.opengameart import (
     download_opengameart_asset_sync,
     search_opengameart_sync,
 )
+from aes_game.scraping.sketchfab import (
+    download_sketchfab_asset_sync,
+    search_sketchfab_sync,
+)
 
 app = typer.Typer(name="assets", help="Discover, download, verify free assets from multiple sources")
 console = Console()
@@ -74,6 +78,7 @@ ASSET_SUBDIRS = {
     "sprites": [".png", ".jpg", ".jpeg", ".webp"],
     "audio": [".ogg", ".wav", ".mp3"],
     "fonts": [".ttf", ".otf"],
+    "models": [".glb", ".gltf"],
 }
 
 
@@ -230,6 +235,15 @@ def discover(
                 )
             except Exception as e:
                 console.print(f"[yellow]⚠ Freesound skipped: {e}[/yellow]")
+                raw_assets = []
+        elif src == "sketchfab":
+            try:
+                raw_assets = search_sketchfab_sync(
+                    tags=tags,
+                    max_results=max_results,
+                )
+            except Exception as e:
+                console.print(f"[yellow]⚠ Sketchfab skipped: {e}[/yellow]")
                 raw_assets = []
         else:
             console.print(f"[yellow]⚠ Unknown source: {src}[/yellow]")
@@ -413,7 +427,39 @@ def download(
                 failed += 1
                 continue
 
-        # 4) Freesound → direct HTTP download (audio)
+        # 4) Sketchfab → direct HTTP download (3D models)
+        elif entry.get("source") == "sketchfab.com" or entry.get("source", "").startswith("sketchfab"):
+            try:
+                saved_paths = download_sketchfab_asset_sync(
+                    AssetMetadata(
+                        id=asset_id,
+                        title=entry.get("title", ""),
+                        author=entry.get("author", ""),
+                        author_url=entry.get("author_url", ""),
+                        description=entry.get("description", ""),
+                        license=entry.get("license", ""),
+                        tags=entry.get("tags", []),
+                        preview_images=[],
+                        download_url=None,
+                        page_url=entry.get("page_url", ""),
+                        file_formats=entry.get("file_formats", []),
+                        file_size=entry.get("file_size"),
+                        updated=entry.get("updated"),
+                    ),
+                    output_dir / "models",
+                    resume=resume,
+                )
+            except Exception as exc:  # pragma: no cover - network failure
+                console.print(f"[red]  ✗ {asset_id}: {exc}[/red]")
+                failed += 1
+                continue
+
+            if not saved_paths:
+                console.print(f"[yellow]⚠ {asset_id}: no model files downloaded[/yellow]")
+                failed += 1
+                continue
+
+        # 5) Freesound → direct HTTP download (audio)
         elif entry.get("source") == "freesound.org" or entry.get("source", "").startswith("freesound"):
             try:
                 saved_paths = download_freesound_asset_sync(

@@ -19,7 +19,8 @@ def test_subdir_for_format() -> None:
     assert _subdir_for_format(".ttf") == "fonts"
     assert _subdir_for_format(".otf") == "fonts"
     assert _subdir_for_format(".tres") == "other"
-    assert _subdir_for_format(".glb") == "other"
+    assert _subdir_for_format(".glb") == "models"
+    assert _subdir_for_format(".gltf") == "models"
 
 
 def test_license_type_needs_attribution() -> None:
