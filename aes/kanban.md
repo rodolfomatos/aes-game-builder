@@ -45,6 +45,13 @@ _(none)_
     - T028c: parser de grafo Mermaid mínimo (from_mermaid em types.py) ✅
     - T028d: build data-driven — templates usam dados dos grafos (mechanic, progression, asset) ✅
     - T028e: personas com LLM real opcional (flag --llm, fallback heurísticas) — fecha T005 ✅
+- [x] T029 — Pipeline multi-fonte de assets (itch.io, Google Fonts, Font Squirrel, Freesound, Sketchfab) + config tokens
+    - T029a: Kenney.nl (manual only) ❌
+    - T029b: Google Fonts (API) ✅
+    - T029c: OpenGameArt (manual only) ❌
+    - T029d: Font Squirrel (Playwright) ✅
+    - T029e: Freesound (OAuth) ✅
+    - T029f: Sketchfab (API + .glb) ✅
 
 ---
 
@@ -65,4 +72,5 @@ _(none)_
 | 2026-12-04 | T019 | Graph generation: Mermaid templates must use `ID[Label]` on separate lines from `ID --> ID` edges (parser limitation). Concept as `%%` comment to avoid isolated nodes. |
 | 2026-12-04 | T024 | Ticket criado para avaliar engines alternativas (Forma, etc.) na fase pós-v1. Backlog: B001 (Unity), B002 (Phaser/PixiJS). Avaliação documental apenas — não afeta a v1. |
 | 2026-12-05 | T025 | Transformar o AES Game Builder em uma skill instalável do OpenCode (SKILL.md, skill.yaml, triggers.yaml, README atualizado). Lição: o formato de skill do OpenCode é simples — apenas arquivos markdown/YAML na raiz do repositório. |
-| 2026-12-05 | T027 | `assets discover` mostrava 0 conformes porque os cards da itch.io não trazem licença e o scraper nunca visitava a página do ativo. Lição: não inferir licença a partir de cards; visitar a página, usar word-boundaries (`mit` dentro de `submit`) e reportar `Unknown` em vez de adivinhar. O download real exige o fluxo `/purchase` → "No thanks" → botão JS, capturado como `Download` do Playwright. | |
+| 2026-12-05 | T027 | `assets discover` mostrava 0 conformes porque os cards da itch.io não trazem licença e o scraper nunca visitava a página do ativo. Lição: não inferir licença a partir de cards; visitar a página, usar word-boundaries (`mit` dentro de `submit`) e reportar `Unknown` em vez de adivinhar. O download real exige o fluxo `/purchase` → "No thanks" → botão JS, capturado como `Download` do Playwright. |
+| 2026-12-08 | T029 | Pipeline multi-fonte de assets implementado: 4 fontes automatizadas (itch.io, Google Fonts, Font Squirrel, Freesound, Sketchfab) + 2 manuais (Kenney.nl, OpenGameArt). Config centralizada em `~/.config/aes-game/config.yaml` com `aes-game config` CLI. Lição: tokens via env vars + config file; fallback gracioso sem token (warning + skip); manifest único agrega todas as fontes; subdirs por tipo (`sprites/`, `audio/`, `fonts/`, `models/`, `packages/`). | |

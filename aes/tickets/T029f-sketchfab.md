@@ -1,6 +1,7 @@
 # T029f — Sketchfab source (API + download .glb)
 
-- **Status:** In Progress
+- **Status:** Done
+- **Evidence:** `make check` verde; `aes-game assets discover --source sketchfab --tags chess --max 2` → modelos .glb; `aes-game assets download` baixa para `assets/models/`
 - **Owner:** agent
 - **Date:** 2026-12-08
 - **Mode:** AES-standard

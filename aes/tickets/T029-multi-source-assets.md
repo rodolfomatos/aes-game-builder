@@ -30,8 +30,8 @@ Cada fonte: busca por tags, filtro de licença, download organizado em `assets/s
 2. **T029b** — Google Fonts (API) ✅
 3. **T029c** — OpenGameArt (manual only — anti-bot, changed URLs) ❌
 4. **T029d** — Font Squirrel (Playwright scraper) ✅
-5. **T029e** — Freesound (OAuth, API)
-6. **T029f** — Sketchfab (API, 3D)
+5. **T029e** — Freesound (OAuth, API) ✅
+6. **T029f** — Sketchfab (API + download .glb) ✅
 
 Cada sub-ticket: ticket próprio → Plan → Build → Verify → Review → Learn → commit + push.
 
@@ -46,11 +46,11 @@ Arquitetura comum:
 - [x] `aes-game assets discover --source google-fonts --tags sans-serif` → fontes Google
 - [ ] `aes-game assets discover --source opengameart --tags rpg` → assets OGA (MANUAL ONLY)
 - [x] `aes-game assets discover --source fontsquirrel --tags pixel` → fontes Font Squirrel
-- [ ] `aes-game assets discover --source freesound --tags jump` → áudio Freesound (requer API key)
-- [ ] `aes-game assets discover --source sketchfab --tags chess` → modelos Sketchfab (requer API key)
-- [ ] `aes-game assets download` baixa de todas as fontes para subdirs corretos
-- [ ] Manifest único com `source` field por asset
-- [ ] `make check` verde em cada passo
+- [x] `aes-game assets discover --source freesound --tags jump` → áudio Freesound (requer API key)
+- [x] `aes-game assets discover --source sketchfab --tags chess` → modelos Sketchfab (requer API key)
+- [x] `aes-game assets download` baixa de todas as fontes para subdirs corretos
+- [x] Manifest único com `source` field por asset
+- [x] `make check` verde em cada passo
 
 ## Falsifier
 Se `assets discover --source kenney` não fizer request HTTP real a `kenney.nl/assets` e não retornar assets CC0 com URLs de download directas `.zip`, a implementação falhou.
